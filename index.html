@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Хэрэгцээт линкүүд</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; connect-src https://api.github.com https://gist.githubusercontent.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; connect-src https://api.github.com https://gist.githubusercontent.com https://api.open-meteo.com https://weather.gov.mn; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -283,31 +283,131 @@
     .al-add input, .al-add button { min-height: 28px !important; height: 28px; font-size: 12px !important; }
     .al-list li { padding: 2px 4px !important; font-size: 12px !important; gap: 4px !important; }
     .al-list .ib { min-height: 22px; min-width: 22px; padding: 2px; }
-    #memo { min-height: 80px !important; font-size: 12.5px !important; padding: 6px 8px; }
+    .prog { display: flex; align-items: center; gap: 6px; }
+    .prog-bar { flex: 1; height: 8px; border-radius: 99px; background: var(--chip); overflow: hidden; }
+    .prog-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #0891b2, #16a34a); transition: width .3s; }
+    .prog b { font-size: 12px; color: var(--ok); min-width: 34px; text-align: right; }
+    .td-add { grid-template-columns: minmax(0, 1fr) 28px !important; }
+    .td-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; max-height: 260px; overflow: auto; }
+    .td-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 4px; align-items: center; font-size: 12.5px; padding: 3px 4px; border-radius: 6px; background: var(--chip); }
+    .td-list li.done .td-t { text-decoration: line-through; color: var(--mute); }
+    .td-list .td-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: text; }
+    .td-list small { font-size: 10px; color: var(--mute); }
+    .td-list .ib { min-height: 20px; min-width: 20px; padding: 1px; font-size: 11px; }
+    .td-edit { min-height: 24px !important; padding: 2px 4px !important; font-size: 12.5px !important; }
     .memo-bar .ib { min-height: 24px; min-width: 24px; padding: 2px; }
+    /* ---- Стандарт dashboard sidebar: зүүн ирмэгт наалдсан, бүтэн өндөр ---- */
+    @media (min-width: 901px) {
+      .layout { display: block !important; }
+      .side { position: fixed !important; left: 0; top: var(--hh, 150px); bottom: 0; width: 224px; max-height: none !important;
+        border-radius: 0 !important; border: 0 !important; border-right: 1px solid var(--line) !important; box-shadow: none !important;
+        background: var(--panel); padding: 14px 12px !important; gap: 14px !important; overflow-y: auto; align-content: start; z-index: 20; }
+      main.pad { padding-left: 244px !important; }
+    }
+    .side .sub { padding-bottom: 2px; }
+    .side .widget, .side .side-list { margin: 0; }
+    .side .widget { border-top: 1px solid var(--line); padding-top: 12px !important; gap: 6px !important; }
+    .side h4, .side-title { font-size: 11px !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+    /* ---- Лого мэндчилгээний хажууд, sidebar-аас зай ---- */
+    .top { grid-template-columns: 1fr !important; }
+    .top .spacer { display: none; }
+    .hero-c { display: flex; align-items: center; justify-content: center; gap: 18px; }
+    .hero-main { min-width: 0; text-align: left; flex: 0 1 760px; }
+    .hero-main .today { justify-content: flex-start; }
+    @media (max-width: 900px) { .hero-main { text-align: center; } .hero-main .today { justify-content: center; } }
+    .hero-c .brand-l .hero-logo { height: 84px; }
+    @media (min-width: 901px) { main.pad { padding-left: 260px !important; } }
+    @media (max-width: 900px) { .hero-c { gap: 10px; } .hero-c .brand-l .hero-logo { height: 52px; } }
+    .weather { text-align: left; flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; background: light-dark(rgba(255,255,255,.7), rgba(255,255,255,.05)); border: 1px solid var(--line); }
+    .w-ico { font-size: 34px; line-height: 1; }
+    .w-t b { font-size: 24px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .w-d { font-size: 11.5px; color: var(--mute); line-height: 1.3; white-space: nowrap; }
+    @media (max-width: 900px) { .weather { display: none !important; } }
+    /* ---- Sidebar-ын өргөн ---- */
+    @media (min-width: 901px) {
+      .side { width: 264px !important; padding: 16px 14px !important; }
+      main.pad { padding-left: 300px !important; }
+    }
+    .side-list button { font-size: 13px !important; min-height: 34px !important; }
+    .al-add { grid-template-columns: 100px minmax(0, 1fr) 30px !important; }
+    .al-add input, .al-add button { min-height: 30px !important; height: 30px; font-size: 12.5px !important; }
+    .td-add { grid-template-columns: minmax(0, 1fr) 30px !important; }
+    .td-list li, .al-list li { font-size: 13px !important; padding: 4px 6px !important; }
+    .widget h4 { font-size: 11.5px !important; }
+    /* ---- Толгой: [зай] [лого+мэндчилгээ голд] [цаг агаар баруун буланд] ---- */
+    .top { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important; }
+    .top .spacer { display: block !important; }
+    .hero-main { flex: 0 0 auto !important; width: min(600px, 46vw); }
+    .w-slot { display: flex; justify-content: flex-end; align-self: start; }
+    .weather { padding: 6px 10px !important; gap: 6px !important; }
+    .w-ico { font-size: 26px !important; }
+    .w-t b { font-size: 19px !important; }
+    .w-d { font-size: 10.5px !important; }
+    @media (max-width: 900px) { .top { grid-template-columns: 1fr !important; } .top .spacer, .w-slot { display: none !important; } .hero-main { width: auto; } }
+    .notif-btn { width: 100%; min-height: 28px !important; font-size: 11.5px !important; padding: 3px 6px !important; justify-content: center; background: light-dark(#eef6ff, #1b2a3b); border-color: light-dark(#bcd6f2, #2c4460); }
+    .td-list li { grid-template-columns: auto minmax(0, 1fr) auto auto !important; grid-template-rows: auto auto; }
+    .td-list .td-date { grid-column: 2; grid-row: 2; font-size: 9.5px; margin-top: -2px; }
+    .td-rem { font-size: 10.5px !important; white-space: nowrap; color: var(--mute); }
+    .td-rem.on { color: var(--accent); font-weight: 700; }
+    .td-dt { grid-column: 3 / 5; width: 150px; font-size: 11px !important; }
+    /* ---- Өвлийн зөөлөн уур амьсгал ---- */
+    .weather { text-decoration: none; color: inherit; }
+    .weather:hover { border-color: var(--accent); }
+    body { background:
+      radial-gradient(900px 520px at 12% 8%, light-dark(rgba(196, 226, 255, .65), rgba(60, 110, 180, .14)), transparent 62%),
+      radial-gradient(800px 480px at 92% 18%, light-dark(rgba(214, 240, 232, .6), rgba(40, 140, 110, .1)), transparent 60%),
+      radial-gradient(1100px 600px at 50% 110%, light-dark(rgba(255, 255, 255, .95), rgba(120, 160, 210, .08)), transparent 65%),
+      linear-gradient(180deg, light-dark(#eef5fc, #0d1520) 0%, light-dark(#f7fbff, #101a26) 55%, light-dark(#ffffff, #121c28) 100%) !important;
+      background-attachment: fixed !important; }
+    .snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+    .snow i { position: absolute; top: -12px; border-radius: 50%; background: light-dark(rgba(255, 255, 255, .95), rgba(220, 235, 255, .7));
+      box-shadow: 0 0 2px light-dark(rgba(90, 140, 205, .75), rgba(180, 210, 255, .5)), 0 0 8px light-dark(rgba(120, 170, 230, .9), rgba(180, 210, 255, .5)); animation: fall linear infinite; }
+    @keyframes fall { to { transform: translate3d(var(--dx, 20px), 105vh, 0); } }
+    header, main, .side { position: relative; z-index: 2; }
+    header { position: sticky !important; z-index: 25 !important; }
+    @media (min-width: 901px) { .side { position: fixed !important; } }
+    .ov, .ringing, .toast { z-index: 100 !important; }
+    @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
+    /* v21: search under header, info as footer */
+    #mainWrap > .bar { position: sticky; top: calc(var(--hh, 110px) + 8px); z-index: 20; margin-bottom: 18px; padding: 10px 12px;
+      background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
+    .page-foot { margin: 28px 0 0 !important; border-style: solid !important; border-color: var(--line) !important; justify-content: center !important; text-align: center; font-size: 12.5px !important; }
+    .top { padding-block: 12px !important; }
+    #mainWrap > .bar { flex-wrap: nowrap; align-items: flex-start; } #mainWrap > .bar .search { flex: 0 0 300px; } #mainWrap > .bar .chips { flex-wrap: wrap; overflow: visible; }
+    @media (max-width: 1100px) { #mainWrap > .bar { flex-wrap: wrap; } #mainWrap > .bar .search { flex: 1 1 100%; } }
+    /* v22: right notes sidebar */
+    .side-r .widget { border-top: 0 !important; padding-top: 0 !important; }
+    @media (min-width: 901px) {
+      .side.side-r { left: auto !important; right: 0; border-right: 0 !important; border-left: 1px solid var(--line) !important; }
+      main.pad { padding-right: 300px !important; }
+    }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr !important; } .side { max-height: none !important; position: static !important; } #mainWrap > .bar { position: static; } .side-r { margin-top: 18px; } }
+    .side-list #missBtn { grid-column: 1 / -1; justify-content: center; background: light-dark(#e6f6ef, rgba(20,160,110,.15)); border-color: light-dark(#9fd9bf, rgba(20,160,110,.4)); color: light-dark(#0b7a50, #7fe0b5); font-weight: 600; }
   </style>
 </head>
 <body>
+<div class="snow" id="snow" aria-hidden="true"></div>
 
 <header class="pad">
   <div class="wrap">
     <div class="top">
-      <div class="brand-l">
-        <img class="hero-logo" src="https://nta.mn/assets/client/img/logo.png" alt="Татварын алба" referrerpolicy="no-referrer" onerror="this.remove()">
-      </div>
+      <div class="spacer"></div>
       <div class="hero-c">
+        <div class="brand-l">
+        <img class="hero-logo" src="https://nta.mn/assets/client/img/logo.png" alt="Татварын алба" referrerpolicy="no-referrer" onerror="this.remove()">
+        </div>
+        <div class="hero-main">
         <div class="greet" id="greet">Өдрийн мэнд!</div>
         <div class="today"><span id="today"></span><span class="clock" id="clock" aria-label="Цаг"></span></div>
         <div class="quote-wrap"><div class="quote" id="quote" aria-live="polite">Ажлын өндөр амжилт хүсье</div></div>
+        </div>
       </div>
-      <div class="spacer"></div>
-    </div>
-    <div class="bar" id="filterBar">
-      <label class="search">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-        <input id="q" type="search" placeholder="Нэр, тэмдэглэл эсвэл URL-аар хайх ( / )" autocomplete="off">
-      </label>
-      <div class="chips" id="chips"></div>
+      <div class="w-slot">
+        <a class="weather" id="weather" href="https://weather.gov.mn/" target="_blank" rel="noopener noreferrer" title="Дэлгэрэнгүй: weather.gov.mn" hidden>
+          <span class="w-ico" id="wIco">⛅</span>
+          <div><div class="w-t"><b id="wTemp">--°</b></div><div class="w-d" id="wDesc">Улаанбаатар</div><div class="w-d" id="wRange"></div></div>
+        </a>
+      </div>
     </div>
   </div>
 </header>
@@ -315,10 +415,12 @@
 <main class="pad">
  <div class="wrap layout">
         <aside class="side" aria-label="Үйлдлүүд">
+          <div class="side-title">Үйлдэл</div>
           <div class="tools side-list" id="appTools">
             <button id="syncBtn" title="Gist-ээс татах / шинэчлэх">↻ <span class="lbl">Шинэчлэх</span></button>
             <button id="adminBtn" title="Админ тохиргоо">⚙️ <span class="lbl">Админ</span></button>
             <button id="addBtn" class="primary">+ <span>Линк нэмэх</span></button>
+            <button id="missBtn" class="miss-btn" hidden title="Анхдагч жагсаалтаас байхгүй линкүүдийг нэмнэ">+ <span class="lbl">Дутуу линк нэмэх</span> <b id="missN"></b></button>
             <button id="logoutBtn" title="Админ горимоос гарах" hidden>Гарах</button>
           </div>
           <div class="sub">
@@ -327,26 +429,41 @@
           </div>
           <section class="widget" aria-label="Сэрүүлэг">
             <h4>⏰ Сэрүүлэг</h4>
+            <button type="button" id="notifBtn" class="notif-btn" hidden>🔔 Компьютерийн мэдэгдэл асаах</button>
+            <button type="button" id="soundTest" class="notif-btn">🔊 Дуу турших</button>
             <div class="al-add"><input type="time" id="alTime" aria-label="Цаг"><input id="alLabel" maxlength="60" placeholder="Юуны тулд?" aria-label="Тайлбар"><button type="button" id="alAddBtn" class="primary" title="Сэрүүлэг нэмэх">+</button></div>
             <ul id="alList" class="al-list"></ul>
-            <div class="hint">Энэ хуудас нээлттэй байх үед дуугарна.</div>
-          </section>
-          <section class="widget" aria-label="Тэмдэглэл">
-            <h4>📝 Түр тэмдэглэл</h4>
-            <textarea id="memo" placeholder="Энд бичсэн зүйл зөвхөн таны хөтөч дээр хадгалагдана…"></textarea>
-            <div class="memo-bar"><span class="hint" id="memoState"></span><button type="button" id="memoClr" class="ib" title="Цэвэрлэх">🗑</button></div>
+            <div class="hint">Энэ хуудас (таб) нээлттэй байх үед дуугарч, мэдэгдэл гарна. Хуудсыг нээгээд нэг удаа дарахад дуу идэвхжинэ.</div>
           </section>
         </aside>
         <div class="ringing" id="ringOv" hidden role="alertdialog" aria-live="assertive">
           <div class="ring-card"><div class="ring-ico">⏰</div><div class="ring-t" id="ringText"></div><button type="button" class="primary" id="ringStop">Унтраах</button></div>
         </div>
   <div id="mainWrap">
-    <div class="info-bar">
+    <div class="bar" id="filterBar">
+      <label class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="q" type="search" placeholder="Хайх: нэр, URL ( / )" autocomplete="off">
+      </label>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div id="list"></div>
+    <div class="info-bar page-foot" role="contentinfo">
       <span id="modeHint">Орон нутгийн горим: өөрчлөлт энэ хөтөч дээр хадгалагдана.</span>
       <span id="totalCount"></span>
     </div>
-    <div id="list"></div>
   </div>
+  <aside class="side side-r" aria-label="Тэмдэглэл">
+          <section class="widget" aria-label="Тэмдэглэл">
+            <h4>📝 Тэмдэглэл, хийх ажил</h4>
+            <div class="prog" aria-label="Биелэлт"><div class="prog-bar"><i id="tdBar"></i></div><b id="tdPct">0%</b></div>
+            <div class="hint" id="tdCount"></div>
+            <div class="al-add td-add"><input id="tdText" maxlength="200" placeholder="Шинэ тэмдэглэл…" aria-label="Шинэ тэмдэглэл"><button type="button" id="tdAddBtn" class="primary" title="Нэмэх">+</button></div>
+            <ul id="tdList" class="td-list"></ul>
+            <div class="hint" id="tdSync"></div>
+            <div class="memo-bar"><span class="hint">Давхар дарж засна</span><button type="button" id="tdClrDone" class="ib" title="Биелсэнийг цэвэрлэх">🧹</button></div>
+          </section>
+  </aside>
  </div>
 </main>
 
@@ -597,7 +714,7 @@
       try {
         const key = await deriveKey(pw, fromB64(k.salt));
         const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(k.iv) }, key, fromB64(k.ct));
-        return { token: new TextDecoder().decode(pt), label: k.label, role: k.role };
+        return { token: new TextDecoder().decode(pt), label: k.label, role: k.role, id: k.id };
       } catch {}
     }
     return null;
@@ -675,6 +792,7 @@
     } finally { setMode(); render(); }
   }
   function logout() {
+    try { clearNotesKey(); } catch {}
     [TOK_KEY, WHO_KEY, ROLE_KEY].forEach(k => { sessionStorage.removeItem(k); localStorage.removeItem(k); });
     token = ''; isAdmin = false; isFull = false; who = ''; setMode(); render(); toast('Админ горимоос гарлаа');
   }
@@ -703,7 +821,19 @@
     const src = l.logo || siteIcon(l.url);
     return `<span class="badge" style="--h:${150 + hue(l.name || l.url) % 80}">${letter}${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>`;
   }
-  function render() {
+  function missingCount() {
+    try {
+      const have = new Set(links.map(l => l.url.replace(/\/+$/, '')));
+      return defaults().links.filter(l => !have.has(String(l.url).replace(/\/+$/, ''))).length;
+    } catch (e) { return 0; }
+  }
+  function updMiss() {
+    const b = document.getElementById('missBtn'); if (!b) return;
+    const n = isFull ? missingCount() : 0;
+    b.hidden = !n; document.getElementById('missN').textContent = n ? '(' + n + ')' : '';
+  }
+  document.getElementById('missBtn').addEventListener('click', () => document.getElementById('mergeDefBtn').click());
+  function render() { setTimeout(updMiss, 0);
     const term = q.toLowerCase();
     if (activeCat !== 'all' && !cats.some(c => c[0] === activeCat)) activeCat = 'all';
     const shown = links.filter(l => !term || [l.name, l.note, l.url].join(' ').toLowerCase().includes(term));
@@ -931,7 +1061,7 @@
     if (!keys.length) await pull(true);
     const r = await decryptWithPassword(pw);
     if (!r) { $('#admErr').textContent = 'Нууц үг буруу байна'; return; }
-    try { await tryAdmin(r.token, $('#rememberTok').checked, false, r.label, r.role); afterLogin(); }
+    try { await tryAdmin(r.token, $('#rememberTok').checked, false, r.label, r.role); await setNotesKey(pw, r.id, $('#rememberTok').checked); afterLogin(); }
     catch (err) { $('#admErr').textContent = err.message; }
   });
   $('#saveCfgBtn').addEventListener('click', async () => {
@@ -1028,12 +1158,12 @@
       <button type="button" class="ib" data-aldel="${esc(a.id)}" title="Устгах">✕</button></li>`).join('');
   }
   function beep() {
-    if (!actx) return;
+    if (!actx) unlockAudio(); if (!actx) return;
     const t = actx.currentTime;
     [0, .25, .5].forEach(d => {
       const o = actx.createOscillator(), g = actx.createGain();
-      o.type = 'sine'; o.frequency.value = 880; o.connect(g); g.connect(actx.destination);
-      g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.35, t + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d + .2);
+      o.type = 'square'; o.frequency.value = 988; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.25, t + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d + .2);
       o.start(t + d); o.stop(t + d + .22);
     });
   }
@@ -1044,7 +1174,7 @@
     let n = 0; ringTimer = setInterval(() => { beep(); if (++n > 40) stopRing(); }, 1500);
     const t0 = document.title; let blink = 0;
     ring._t = setInterval(() => { document.title = (blink++ % 2) ? t0 : '⏰ ' + (a.label || 'Сэрүүлэг'); }, 800); ring._title = t0;
-    if ('Notification' in window && Notification.permission === 'granted') { try { new Notification('⏰ ' + a.time, { body: a.label || 'Сэрүүлэг' }); } catch {} }
+    if ('Notification' in window && Notification.permission === 'granted') { try { const n = new Notification((a.kind || '⏰ Сэрүүлэг') + ' · ' + a.time, { body: a.label || 'Сэрүүлэг', requireInteraction: true, tag: 'tl-' + (a.id || a.time) }); n.onclick = () => { window.focus(); n.close(); stopRing(); }; } catch {} }
   }
   function stopRing() {
     clearInterval(ringTimer); clearInterval(ring._t); if (ring._title) document.title = ring._title;
@@ -1052,13 +1182,22 @@
   }
   function checkAlarms(d) {
     const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, day = todayStr();
-    alarms.forEach(a => { if (a.on && a.time === hm && a.fired !== day) { a.fired = day; a.on = false; saveAl(); renderAl(); ring(a); } });
+    // Цагийг яг минутаар биш, "өнгөрсөн эсэх"-ээр шалгана (далд таб удаашрахад алгасахгүй)
+    alarms.forEach(a => {
+      if (!a.on || a.fired === day) return;
+      const [H, M] = a.time.split(':').map(Number), tgt = new Date(d); tgt.setHours(H, M, 0, 0);
+      const late = d - tgt;
+      if (late >= 0 && late < 30 * 6e4 && (a.setAt || 0) < tgt.getTime()) { a.fired = day; a.on = false; saveAl(); renderAl(); ring(a); }
+    });
+    const now = d.getTime(); let hit = null;
+    todos.forEach(t => { if (!t.del && !t.done && t.remind && !t.remFired && new Date(t.remind).getTime() <= now) { t.remFired = true; t.upd = now; hit = hit || t; } });
+    if (hit) { saveTd(); renderTd(); ring({ id: hit.id, time: hit.remind.slice(11, 16), label: hit.text, kind: '📝 Сануулга' }); }
   }
   $('#alAddBtn').addEventListener('click', () => {
     const time = $('#alTime').value; if (!/^\d\d:\d\d$/.test(time)) { $('#alTime').focus(); return; }
     try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {}
     if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
-    alarms.push({ id: uid(), time, label: $('#alLabel').value.trim().slice(0, 60), on: true });
+    alarms.push({ id: uid(), time, label: $('#alLabel').value.trim().slice(0, 60), on: true, setAt: Date.now() - 6e4 });
     $('#alLabel').value = ''; saveAl(); renderAl(); toast(`⏰ ${time} сэрүүлэг тавигдлаа`);
   });
   $('#alLabel').addEventListener('keydown', e => { if (e.key === 'Enter') $('#alAddBtn').click(); });
@@ -1066,23 +1205,181 @@
     const del = e.target.closest('[data-aldel]')?.dataset.aldel;
     if (del) { alarms = alarms.filter(a => a.id !== del); saveAl(); renderAl(); return; }
     const on = e.target.closest('[data-alon]')?.dataset.alon;
-    if (on) { const a = alarms.find(x => x.id === on); a.on = e.target.checked; if (a.on) { a.fired = ''; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {} } saveAl(); renderAl(); }
+    if (on) { const a = alarms.find(x => x.id === on); a.on = e.target.checked; if (a.on) { a.fired = ''; a.setAt = Date.now() - 6e4; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {} } saveAl(); renderAl(); }
   });
+  function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {} }
+  function askNotif() { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(updNotifBtn); }
+  function updNotifBtn() {
+    const b = $('#notifBtn'); if (!('Notification' in window)) { b.hidden = true; return; }
+    const p = Notification.permission; b.hidden = p === 'granted';
+    b.textContent = p === 'denied' ? '🔕 Мэдэгдэл хаалттай (хөтчийн тохиргооноос зөвшөөрнө)' : '🔔 Компьютерийн мэдэгдэл асаах';
+  }
+  $('#notifBtn').addEventListener('click', () => { unlockAudio(); if (Notification.permission === 'default') Notification.requestPermission().then(p => { updNotifBtn(); if (p === 'granted') new Notification('✅ Мэдэгдэл ажиллаж байна', { body: 'Сэрүүлэг, сануулга энд гарч ирнэ.' }); }); });
+  updNotifBtn();
+  $('#soundTest').addEventListener('click', () => { unlockAudio(); setTimeout(beep, 50); askNotif(); toast(actx && actx.state === 'running' ? '🔊 Дуу сонсогдож байвал сэрүүлэг ажиллана' : '⚠️ Хөтөч дууг хаасан байна'); });
   $('#ringStop').addEventListener('click', stopRing);
-  document.addEventListener('pointerdown', () => { try { if (alarms.some(a => a.on)) { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } } catch {} }, { once: true });
+  // Хөтөч дууг хэрэглэгч дарснаас хойш л зөвшөөрдөг → дарах/товчлуур бүрт идэвхжүүлнэ
+  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => unlockAudio(), { passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) try { checkAlarms(new Date()); } catch {} });
+  setInterval(() => { try { checkAlarms(new Date()); } catch {} }, 15000);
   renderAl();
 
-  /* ---- Түр тэмдэглэл (хувийн) ---- */
-  $('#memo').value = localStorage.getItem(MEMO_KEY) || '';
-  let memoT;
-  $('#memo').addEventListener('input', () => {
-    $('#memoState').textContent = 'Бичиж байна…'; clearTimeout(memoT);
-    memoT = setTimeout(() => { localStorage.setItem(MEMO_KEY, $('#memo').value); $('#memoState').textContent = 'Хадгалагдлаа ✓'; }, 400);
+  /* ---- Тэмдэглэл / хийх ажил (хувийн, энэ хөтөч дээр) ---- */
+  const TD_KEY = 'tl_todos_v1';
+  let todos = (() => { try { return JSON.parse(localStorage.getItem(TD_KEY) || '[]'); } catch { return []; } })();
+  const oldMemo = localStorage.getItem(MEMO_KEY);
+  if (oldMemo && oldMemo.trim()) { oldMemo.split('\n').map(x => x.trim()).filter(Boolean).forEach(t => todos.push({ id: uid(), text: t.slice(0, 200), done: false, at: Date.now() })); localStorage.removeItem(MEMO_KEY); }
+  const saveTd = () => { localStorage.setItem(TD_KEY, JSON.stringify(todos)); schedNotesPush(); };
+  const live = () => todos.filter(t => !t.del);
+  const fmtD = ts => { const d = new Date(ts); return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`; };
+  function renderTd() {
+    const L = live(), n = L.length, k = L.filter(t => t.done).length, pct = n ? Math.round(k * 100 / n) : 0;
+    $('#tdBar').style.width = pct + '%'; $('#tdPct').textContent = pct + '%';
+    $('#tdCount').textContent = n ? `${k}/${n} биелсэн` : 'Тэмдэглэл алга';
+    const list = L.slice().sort((a, b) => (a.done - b.done) || (b.at - a.at));
+    $('#tdList').innerHTML = list.map(t => `<li class="${t.done ? 'done' : ''}" data-td="${esc(t.id)}">
+      <input type="checkbox" ${t.done ? 'checked' : ''} aria-label="Биелсэн">
+      <span class="td-t" title="${esc(t.text)}">${esc(t.text)}</span>
+      <button type="button" class="ib td-rem ${t.remind && !t.remFired ? 'on' : ''}" data-tdrem title="${t.remind ? 'Сануулах: ' + esc(t.remind.replace('T', ' ')) : 'Сануулах цаг тавих'}">${t.remind && !t.remFired ? '🔔' + esc(t.remind.slice(11, 16)) : '🔕'}</button>
+      <button type="button" class="ib" data-tddel title="Устгах">✕</button>
+      <small class="td-date">${fmtD(t.at)}</small></li>`).join('');
+  }
+  function addTd() {
+    const v = $('#tdText').value.trim(); if (!v) return;
+    todos.push({ id: uid(), text: v.slice(0, 200), done: false, at: Date.now(), upd: Date.now() }); $('#tdText').value = ''; saveTd(); renderTd();
+  }
+  $('#tdAddBtn').addEventListener('click', addTd);
+  $('#tdText').addEventListener('keydown', e => { if (e.key === 'Enter') addTd(); });
+  $('#tdList').addEventListener('click', e => {
+    const li = e.target.closest('[data-td]'); if (!li) return; const t = todos.find(x => x.id === li.dataset.td); if (!t) return;
+    if (e.target.closest('[data-tdrem]')) {
+      const btn = e.target.closest('[data-tdrem]'), inp = document.createElement('input');
+      inp.type = 'datetime-local'; inp.className = 'td-edit td-dt';
+      const d0 = t.remind && !t.remFired ? t.remind : new Date(Date.now() + 36e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+      inp.value = d0; btn.replaceWith(inp); inp.focus(); try { inp.showPicker?.(); } catch {}
+      unlockAudio(); askNotif();
+      const fin = () => { const v = inp.value; if (v) { t.remind = v; t.remFired = false; } else { delete t.remind; } t.upd = Date.now(); saveTd(); renderTd(); if (v) toast('🔔 ' + v.replace('T', ' ') + ' сануулна'); };
+      inp.addEventListener('change', () => setTimeout(fin, 0), { once: true }); inp.addEventListener('blur', () => setTimeout(() => { if (inp.isConnected) renderTd(); }, 0), { once: true });
+      return;
+    }
+    if (e.target.closest('[data-tddel]')) { Object.assign(t, { del: true, text: '', upd: Date.now() }); saveTd(); renderTd(); return; }
+    if (e.target.type === 'checkbox') { t.done = e.target.checked; t.doneAt = t.done ? Date.now() : null; t.upd = Date.now(); saveTd(); renderTd(); }
   });
-  $('#memoClr').addEventListener('click', () => { if (!$('#memo').value) return; $('#memo').value = ''; localStorage.removeItem(MEMO_KEY); $('#memoState').textContent = 'Цэвэрлэгдлээ'; });
+  $('#tdList').addEventListener('dblclick', e => {
+    const sp = e.target.closest('.td-t'); if (!sp) return; const li = sp.closest('[data-td]'); const t = todos.find(x => x.id === li.dataset.td);
+    const inp = document.createElement('input'); inp.value = t.text; inp.maxLength = 200; inp.className = 'td-edit'; sp.replaceWith(inp); inp.focus(); inp.select();
+    let closed = false;
+    const done = ok => { if (closed) return; closed = true; if (ok && inp.value.trim() && inp.value.trim() !== t.text) { t.text = inp.value.trim(); t.upd = Date.now(); saveTd(); } renderTd(); };
+    inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') done(true); if (ev.key === 'Escape') { ev.stopPropagation(); done(false); } });
+    inp.addEventListener('blur', () => done(true), { once: true });
+  });
+  /* ---- Тэмдэглэлийг Gist-д шифрлэж синк хийх (хүн бүрийн нууц үгээр) ---- */
+  const NOTES_FILE = 'notes_private.json', NK = 'tl_notes_key_v1';
+  let notesCtx = null, notesT = null;
+  async function setNotesKey(pw, keyId, remember) {
+    const salt = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('notes:' + keyId)));
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    const aes = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: PBKDF2_ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+    const raw = toB64(new Uint8Array(await crypto.subtle.exportKey('raw', aes)));
+    const v = JSON.stringify({ keyId, raw });
+    sessionStorage.setItem(NK, v); if (remember) localStorage.setItem(NK, v); else localStorage.removeItem(NK);
+    notesCtx = { keyId, aes }; syncNotes();
+  }
+  async function restoreNotesKey() {
+    try {
+      const v = JSON.parse(sessionStorage.getItem(NK) || localStorage.getItem(NK) || 'null'); if (!v) return;
+      notesCtx = { keyId: v.keyId, aes: await crypto.subtle.importKey('raw', fromB64(v.raw), 'AES-GCM', false, ['encrypt', 'decrypt']) };
+    } catch { notesCtx = null; }
+  }
+  function clearNotesKey() { notesCtx = null; sessionStorage.removeItem(NK); localStorage.removeItem(NK); setNotesState(); }
+  function setNotesState(msg) {
+    $('#tdSync').textContent = msg || (notesCtx && isAdmin ? '☁️ Gist-д шифрлэгдэж хадгалагдана' : '💻 Зөвхөн энэ хөтөч (нууц үгээр нэвтэрвэл бүх төхөөрөмжид)');
+  }
+  async function readNotesFile() {
+    const r = await fetch(GAPI, { headers: hdr(true), cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const f = (await r.json()).files?.[NOTES_FILE];
+    try { return f ? JSON.parse(f.content || '{}') : {}; } catch { return {}; }
+  }
+  function mergeTodos(a, b) {
+    const m = new Map(); [...a, ...b].forEach(t => { if (!t || !t.id) return; const o = m.get(t.id); if (!o || (t.upd || t.at || 0) > (o.upd || o.at || 0)) m.set(t.id, t); });
+    const cutoff = Date.now() - 30 * 864e5;              // 30 хоногоос хуучин устгасан тэмдэгийг хаяна
+    return [...m.values()].filter(t => !t.del || (t.upd || 0) > cutoff)
+      .map(t => ({ id: String(t.id).slice(0, 40), text: String(t.text || '').slice(0, 200), done: !!t.done, at: +t.at || Date.now(), upd: +t.upd || +t.at || Date.now(), ...(t.del ? { del: true } : {}), ...(t.doneAt ? { doneAt: +t.doneAt } : {}), ...(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(t.remind || '') ? { remind: t.remind, remFired: !!t.remFired } : {}) }));
+  }
+  let syncing = false;
+  async function syncNotes() {
+    if (!notesCtx || !isAdmin || syncing) return; syncing = true;
+    try {
+      setNotesState('⏳ Синк хийж байна…');
+      const all = await readNotesFile(), mine = all[notesCtx.keyId];
+      let remote = [];
+      if (mine && mine.iv && mine.ct) {
+        const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(mine.iv) }, notesCtx.aes, fromB64(mine.ct));
+        remote = JSON.parse(new TextDecoder().decode(pt));
+      }
+      todos = mergeTodos(todos, remote); localStorage.setItem(TD_KEY, JSON.stringify(todos)); renderTd();
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, notesCtx.aes, new TextEncoder().encode(JSON.stringify(todos))));
+      all[notesCtx.keyId] = { iv: toB64(iv), ct: toB64(ct), upd: new Date().toISOString() };
+      const w = await fetch(GAPI, { method: 'PATCH', headers: { ...hdr(true), 'Content-Type': 'application/json' }, body: JSON.stringify({ files: { [NOTES_FILE]: { content: JSON.stringify(all) } } }) });
+      if (!w.ok) throw new Error(w.status);
+      setNotesState('☁️ Синк хийгдлээ ' + new Date().toTimeString().slice(0, 5));
+    } catch (e) { setNotesState('⚠️ Синк амжилтгүй (' + (e.message || 'тайлж чадсангүй') + ')'); }
+    finally { syncing = false; }
+  }
+  function schedNotesPush() { if (!notesCtx) return; clearTimeout(notesT); notesT = setTimeout(syncNotes, 1500); }
+  $('#tdClrDone').addEventListener('click', () => { const n = live().filter(t => t.done).length; if (!n) return; todos.forEach(t => { if (!t.del && t.done) Object.assign(t, { del: true, text: '', upd: Date.now() }); }); saveTd(); renderTd(); toast(`${n} биелсэн тэмдэглэл цэвэрлэгдлээ`); });
+  renderTd();
+
+  /* ---- Цасан ширхэг (цөөн, зөөлөн) ---- */
+  (function snow() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const box = $('#snow'), n = innerWidth < 700 ? 18 : 34;
+    for (let i = 0; i < n; i++) {
+      const f = document.createElement('i'), sz = 2 + Math.random() * 4;
+      f.style.cssText = `left:${Math.random() * 100}vw;width:${sz}px;height:${sz}px;opacity:${.35 + Math.random() * .5};--dx:${(Math.random() * 80 - 40).toFixed(0)}px;animation-duration:${(9 + Math.random() * 12).toFixed(1)}s;animation-delay:-${(Math.random() * 20).toFixed(1)}s`;
+      box.append(f);
+    }
+  })();
+
+  /* ---- Цаг агаар (Open-Meteo, түлхүүр шаардахгүй) ---- */
+  const WMO = c => c === 0 ? ['☀️', 'Цэлмэг'] : c <= 2 ? ['🌤️', 'Багавтар үүлтэй'] : c === 3 ? ['☁️', 'Үүлэрхэг'] : c <= 48 ? ['🌫️', 'Манантай']
+    : c <= 57 ? ['🌦️', 'Шиврээ бороо'] : c <= 67 ? ['🌧️', 'Бороо'] : c <= 77 ? ['🌨️', 'Цас'] : c <= 82 ? ['🌧️', 'Аадар бороо'] : c <= 86 ? ['❄️', 'Цасан шуурга'] : ['⛈️', 'Аянга цахилгаан'];
+  // 1) weather.gov.mn (албан ёсны, XML) — сайт хөтчөөс уншихыг (CORS) зөвшөөрвөл ашиглана
+  async function loadGovWeather() {
+    const r = await fetch('https://weather.gov.mn/api/get/forecasts', { cache: 'no-store' });
+    if (!r.ok) throw 0;
+    const doc = new DOMParser().parseFromString(await r.text(), 'text/xml');
+    const toks = []; (function walk(n) { for (const c of n.childNodes) { if (c.nodeType === 3) { const v = c.nodeValue.trim(); if (v) toks.push(v); } else walk(c); } })(doc);
+    const iUB = toks.findIndex(t => /Улаанбаатар/.test(t)); if (iUB < 0) throw 0;
+    const day = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    const iD = toks.indexOf(day, iUB); if (iD < 0 || iD - iUB > 40) throw 0;
+    const nums = toks.slice(iD + 1, iD + 3).map(Number); if (nums.some(isNaN)) throw 0;
+    const ph = toks.slice(iD + 3, iD + 8).find(t => /[А-Яа-яӨөҮү]/.test(t)) || '';
+    const lo = Math.min(...nums), hi = Math.max(...nums), h = new Date().getHours();
+    const ico = /цас/i.test(ph) ? '🌨️' : /бороо/i.test(ph) ? '🌧️' : /Үүлэрхэг/i.test(ph) ? '☁️' : /үүл/i.test(ph) ? '🌤️' : '☀️';
+    $('#wIco').textContent = ico; $('#wTemp').textContent = (h >= 9 && h < 19 ? hi : lo) + '°C';
+    $('#wDesc').textContent = `УБ · ${ph || 'Цаг агаар'} · weather.gov.mn`;
+    $('#wRange').textContent = `Өдөр ${hi}° · Шөнө ${lo}°`;
+    $('#weather').hidden = false;
+  }
+  async function loadWeather() {
+    try { await loadGovWeather(); return; } catch { /* CORS эсвэл бүтэц өөр → Open-Meteo */ }
+    try {
+      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=47.92&longitude=106.92&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FUlaanbaatar&forecast_days=1');
+      if (!r.ok) throw 0;
+      const d = await r.json(), c = d.current, [ico, txt] = WMO(+c.weather_code);
+      $('#wIco').textContent = ico; $('#wTemp').textContent = Math.round(c.temperature_2m) + '°C';
+      $('#wDesc').textContent = `УБ · ${txt} · 💨${Math.round(c.wind_speed_10m)} км/ц`;
+      $('#wRange').textContent = `↑ ${Math.round(d.daily.temperature_2m_max[0])}°  ↓ ${Math.round(d.daily.temperature_2m_min[0])}°`;
+      $('#weather').hidden = false;
+    } catch { /* сүлжээгүй үед нууна */ }
+  }
+  loadWeather(); setInterval(loadWeather, 30 * 60 * 1000);
 
   setMode(); render();
-  (token ? tryAdmin(token, !!localStorage.getItem(TOK_KEY), true) : Promise.resolve()).then(() => pull(true));
+  (token ? tryAdmin(token, !!localStorage.getItem(TOK_KEY), true) : Promise.resolve()).then(async () => { await pull(true); await restoreNotesKey(); setNotesState(); syncNotes(); });
 })();
 </script>
 </body>
