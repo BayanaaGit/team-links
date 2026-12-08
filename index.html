@@ -181,7 +181,9 @@
     .adv { margin-top: 16px; font-size: 13px; color: var(--mute); }
     .adv summary { cursor: pointer; }
     .cat-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; margin-bottom: 6px; }
-    #keyList .cat-row, .cat-row:has(#keyLabel) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+    #keyList .cat-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+    .key-add { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .key-add button { justify-content: center; }
     .gh[draggable="true"] { cursor: grab; }
     .cgrip { color: var(--mute); font-size: 13px; letter-spacing: -2px; }
     .gh .dot { background: hsl(var(--gh, 30) 45% 50%); }
@@ -297,9 +299,10 @@
     </div>
 
     <div id="adminBox" hidden>
-      <h3>Админ самбар</h3>
+      <h3 id="admTitle">Админ самбар</h3>
       <p>Өөрчлөлт бүр Gist-д шууд хадгалагдана.</p>
 
+      <div class="full-only">
       <h4>Ангилал (цэс)</h4>
       <div class="hint" style="margin-bottom:8px">Дарааллыг үндсэн хуудсан дээр ангиллын гарчиг эсвэл дээд талын чипийг чирж солино.</div>
       <div id="catBox">
@@ -312,15 +315,17 @@
       <h4>Удирдлагын нууц үг</h4>
       <div class="hint" style="margin-bottom:8px">Хүн бүрт тусдаа нууц үг өгнө. Нууц үг бүр засах эрхийг нээх түлхүүр болно. Хүн гарвал түүний нууц үгийг устгана.</div>
       <div id="keyList"></div>
-      <div class="cat-row"><input id="keyLabel" placeholder="Хэнд (ж: Дарга)" maxlength="40"><input id="keyPw" type="password" autocomplete="new-password" placeholder="Нууц үг (10+ тэмдэгт)"><button type="button" id="keyAddBtn">+ Нэмэх</button></div>
+      <div class="key-add"><input id="keyLabel" placeholder="Хэнд (ж: Дарга, Баг)" maxlength="40"><input id="keyPw" type="password" autocomplete="new-password" placeholder="Нууц үг (10+ тэмдэгт)">
+        <select id="keyRole"><option value="member">Гишүүн (зөвхөн линк)</option><option value="admin">Админ (бүх эрх)</option></select><button type="button" id="keyAddBtn">+ Нэмэх</button></div>
 
       <hr class="sep">
+      </div>
       <h4>Нөөц JSON (Экспорт / Импорт)</h4>
       <textarea id="jsonBox" spellcheck="false" placeholder="Экспорт дарвал энд JSON гарна эсвэл JSON буулгаж Импортлоно"></textarea>
       <div class="dbar">
-        <button type="button" class="danger grow" id="resetDefBtn">Анхдагч жагсаалт</button>
+        <button type="button" class="danger grow full-only" id="resetDefBtn">Анхдагч жагсаалт</button>
         <button type="button" id="expJsonBtn">Экспорт</button>
-        <button type="button" id="impJsonBtn">Импортлох</button>
+        <button type="button" id="impJsonBtn" class="full-only">Импортлох</button>
       </div>
       <div class="dbar">
         <button type="button" id="pullGistBtn" class="grow">↻ Gist-ээс татах</button>
@@ -346,6 +351,7 @@
   const LS_CACHE = 'tl_data_cache_v4';
   const TOK_KEY = 'tl_admin_token_v2';
   const WHO_KEY = 'tl_admin_who_v4';
+  const ROLE_KEY = 'tl_role_v5';
 
   const DEF_CATS = [['tax', 'Татвар'], ['int', 'Дотоод систем'], ['law', 'Хууль, мэдээлэл'], ['ai', 'AI & Орчуулга'], ['oth', 'Бусад']];
   const DEF_LINKS = [
@@ -407,7 +413,7 @@
   const B64 = /^[A-Za-z0-9+/=]{8,4000}$/;
   function cleanKeys(arr) {
     return (Array.isArray(arr) ? arr : []).filter(k => k && B64.test(k.salt) && B64.test(k.iv) && B64.test(k.ct))
-      .map(k => ({ id: String(k.id || uid()).slice(0, 40), label: String(k.label || '').slice(0, 40), salt: k.salt, iv: k.iv, ct: k.ct }));
+      .map(k => ({ id: String(k.id || uid()).slice(0, 40), label: String(k.label || '').slice(0, 40), role: k.role === 'member' ? 'member' : 'admin', salt: k.salt, iv: k.iv, ct: k.ct }));
   }
   function applyData(d, keepKeys) {
     const c = cleanCats(Array.isArray(d) ? DEF_CATS : (d.cats || DEF_CATS));
@@ -432,7 +438,7 @@
       try {
         const key = await deriveKey(pw, fromB64(k.salt));
         const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(k.iv) }, key, fromB64(k.ct));
-        return { token: new TextDecoder().decode(pt), label: k.label };
+        return { token: new TextDecoder().decode(pt), label: k.label, role: k.role };
       } catch {}
     }
     return null;
@@ -442,7 +448,9 @@
   let cats = DEF_CATS, links = [], keys = [];
   try { applyData(JSON.parse(localStorage.getItem(LS_CACHE) || 'null') || defaults()); } catch { applyData(defaults()); }
   let token = sessionStorage.getItem(TOK_KEY) || localStorage.getItem(TOK_KEY) || '';
-  let isAdmin = false, who = sessionStorage.getItem(WHO_KEY) || '', activeCat = 'all', q = '';
+  // isAdmin = линк засах эрхтэй (гишүүн эсвэл админ); isFull = бүрэн админ (ангилал, нууц үг)
+  let isAdmin = false, isFull = false, who = sessionStorage.getItem(WHO_KEY) || localStorage.getItem(WHO_KEY) || '', activeCat = 'all', q = '';
+  let savedRole = sessionStorage.getItem(ROLE_KEY) || localStorage.getItem(ROLE_KEY) || 'admin';
 
   const payload = () => ({ updated: new Date().toISOString(), cats, links, keys });
   const cache = () => localStorage.setItem(LS_CACHE, JSON.stringify({ cats, links, keys }));
@@ -492,32 +500,35 @@
     if (gist.owner?.login !== user.login) throw new Error('Энэ token Gist-ийн эзэмшигчийнх биш');
     return user.login;
   }
-  async function tryAdmin(t, remember, quiet, label) {
+  async function tryAdmin(t, remember, quiet, label, role) {
     try {
       const login = await verifyToken(t);
-      who = label || (quiet && who) || login; sessionStorage.setItem(WHO_KEY, who);
-      token = t; isAdmin = true;
-      sessionStorage.setItem(TOK_KEY, t);
-      if (remember) localStorage.setItem(TOK_KEY, t); else localStorage.removeItem(TOK_KEY);
-      if (!quiet) toast(`Админ горим: ${who}`);
+      who = label || (quiet && who) || login;
+      const r = quiet ? savedRole : (role || 'admin');
+      token = t; isAdmin = true; isFull = r === 'admin'; savedRole = r;
+      const st = [[TOK_KEY, t], [WHO_KEY, who], [ROLE_KEY, r]];
+      st.forEach(([k, v]) => { sessionStorage.setItem(k, v); if (remember) localStorage.setItem(k, v); else localStorage.removeItem(k); });
+      if (!quiet) toast(`${isFull ? 'Админ' : 'Гишүүн'} горим: ${who}`);
     } catch (e) {
-      isAdmin = false; who = '';
-      if (quiet) { sessionStorage.removeItem(TOK_KEY); localStorage.removeItem(TOK_KEY); token = ''; }
+      isAdmin = false; isFull = false; who = '';
+      if (quiet) { [TOK_KEY, WHO_KEY, ROLE_KEY].forEach(k => { sessionStorage.removeItem(k); localStorage.removeItem(k); }); token = ''; }
       else throw e;
     } finally { setMode(); render(); }
   }
   function logout() {
-    sessionStorage.removeItem(TOK_KEY); localStorage.removeItem(TOK_KEY); sessionStorage.removeItem(WHO_KEY);
-    token = ''; isAdmin = false; who = ''; setMode(); render(); toast('Админ горимоос гарлаа');
+    [TOK_KEY, WHO_KEY, ROLE_KEY].forEach(k => { sessionStorage.removeItem(k); localStorage.removeItem(k); });
+    token = ''; isAdmin = false; isFull = false; who = ''; setMode(); render(); toast('Админ горимоос гарлаа');
   }
 
   function setMode() {
     $('#addBtn').hidden = !isAdmin;
     $('#logoutBtn').hidden = !isAdmin;
     const rb = $('#roleBadge');
-    rb.textContent = isAdmin ? `Админ · ${who}` : 'Үзэгч'; rb.className = 'role-pill' + (isAdmin ? ' admin' : '');
+    rb.textContent = isAdmin ? `${isFull ? 'Админ' : 'Гишүүн'} · ${who}` : 'Үзэгч'; rb.className = 'role-pill' + (isAdmin ? ' admin' : '');
     const mb = $('#modeBadge'); mb.textContent = 'GitHub Gist'; mb.className = 'mode-pill';
-    $('#modeHint').textContent = isAdmin
+    $('#modeHint').textContent = isAdmin && !isFull
+      ? 'Гишүүн: линк нэмэх, засах, чирж байршуулах боломжтой. Өөрчлөлт бүр Gist-д хадгалагдана.'
+      : isAdmin
       ? 'Админ: линк болон ангиллыг (гарчиг, чипээс нь) чирж байршуулна. Өөрчлөлт бүр Gist-д хадгалагдана.'
       : 'Жагсаалтыг зөвхөн админууд засна. «Шинэчлэх» дарж хамгийн сүүлийн хувилбарыг татна.';
   }
@@ -540,14 +551,14 @@
     const shown = links.filter(l => !term || [l.name, l.note, l.url].join(' ').toLowerCase().includes(term));
     $('#chips').innerHTML = [['all', 'Бүгд']].concat(cats).map(([id, nm]) => {
       const n = id === 'all' ? shown.length : shown.filter(l => l.cat === id).length;
-      return `<button class="chip" data-cat="${esc(id)}" aria-pressed="${activeCat === id}" ${isAdmin && id !== 'all' ? 'draggable="true"' : ''}>${esc(nm)}<b>${n}</b></button>`;
+      return `<button class="chip" data-cat="${esc(id)}" aria-pressed="${activeCat === id}" ${isFull && id !== 'all' ? 'draggable="true"' : ''}>${esc(nm)}<b>${n}</b></button>`;
     }).join('');
     $('#totalCount').textContent = `Нийт ${links.length} линк`;
     const html = cats.filter(([id]) => activeCat === 'all' || activeCat === id).map(([id, nm]) => {
       const items = shown.filter(l => l.cat === id).sort((a, b) => a.order - b.order);
       if (!items.length && !isAdmin) return '';
       return `<section class="group ${esc(id)}" data-cat="${esc(id)}" style="--gh:${hue(id)}">
-        <div class="gh" ${isAdmin ? 'draggable="true" title="Ангиллыг чирж байрыг нь солих"' : ''}>${isAdmin ? '<span class="cgrip">⋮⋮</span>' : ''}<span class="dot"></span><h2>${esc(nm)}</h2><span class="cnt">${items.length}</span></div>
+        <div class="gh" ${isFull ? 'draggable="true" title="Ангиллыг чирж байрыг нь солих"' : ''}>${isFull ? '<span class="cgrip">⋮⋮</span>' : ''}<span class="dot"></span><h2>${esc(nm)}</h2><span class="cnt">${items.length}</span></div>
         <ul class="link-list">${items.map(l => {
           let host = ''; try { host = new URL(l.url).hostname; } catch {}
           return `<li class="row" data-id="${esc(l.id)}" ${isAdmin ? 'draggable="true"' : ''}>
@@ -576,13 +587,13 @@
   $('#list').addEventListener('dragstart', e => {
     if (!isAdmin) return;
     const gh = e.target.closest?.('.gh'), li = e.target.closest?.('.row');
-    if (gh) { drag = { type: 'cat', id: gh.parentElement.dataset.cat }; gh.parentElement.classList.add('dragging'); }
+    if (gh && isFull) { drag = { type: 'cat', id: gh.parentElement.dataset.cat }; gh.parentElement.classList.add('dragging'); }
     else if (li) { drag = { type: 'link', id: li.dataset.id }; li.classList.add('dragging'); }
     else return;
     e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', drag.id);
   });
   $('#chips').addEventListener('dragstart', e => {
-    const b = e.target.closest('.chip'); if (!isAdmin || !b || b.dataset.cat === 'all') return;
+    const b = e.target.closest('.chip'); if (!isFull || !b || b.dataset.cat === 'all') return;
     drag = { type: 'cat', id: b.dataset.cat }; b.classList.add('dragging');
     e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', drag.id);
   });
@@ -603,7 +614,7 @@
   $('#list').addEventListener('drop', e => {
     if (!drag) return; const g = e.target.closest('.group'); if (!g) return; e.preventDefault();
     const d = drag; clearDrag();
-    if (d.type === 'cat') return moveCat(d.id, g.dataset.cat);
+    if (d.type === 'cat') return isFull && moveCat(d.id, g.dataset.cat);
     const moving = links.find(l => l.id === d.id); if (!moving) return;
     const cat = g.dataset.cat;
     const before = e.target.closest('.row')?.dataset.id;
@@ -624,7 +635,7 @@
     p.innerHTML = u ? `<img src="${esc(u)}" alt="">` : '?';
     st.textContent = logoData ? 'Файлаас оруулсан зураг.' : typed ? (safeLogo(typed) ? 'Линкээс татаж байна…' : 'Зургийн линк https:// байх ёстой.') : 'Хоосон бол сайтын логог автоматаар харуулна.';
     const img = p.querySelector('img');
-    if (img) { img.onload = () => { if (typed && !logoData) st.textContent = 'Зураг амжилттай татагдлаа ✓'; }; img.onerror = () => { img.remove(); if (typed) st.textContent = 'Энэ линкээс зураг татагдсангүй. Өөр линк оруулна уу.'; }; }
+    if (img) { img.onload = () => { if (typed && !logoData) st.textContent = 'Зураг амжилттай татагдлаа ✓'; }; img.onerror = () => { img.remove(); if (typed) st.textContent = 'Зураг татагдсангүй: энэ нь зургийн шууд линк биш (вэб хуудас) эсвэл сайт нь хаалттай байна. Зураг дээр баруун товч → «Зургийн хаягийг хуулах» хийнэ үү, эсвэл 📁 Файл / 🌐 Сайтаас татах ашиглана уу.'; }; }
   }
   function openEd(l) {
     if (!isAdmin) return;
@@ -637,7 +648,28 @@
     $('#edDel').hidden = !l; $('#edErr').textContent = ''; previewLogo();
     $('#edOv').hidden = false; $('#fUrl').focus();
   }
-  $('#fLogoUrl').addEventListener('input', () => { logoData = ''; previewLogo(); });
+  // Зургийг 96px болгож data URL болгоно (том data: зураг, файл хоёуланд)
+  function shrinkToData(src, done, fail) {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'), k = Math.min(1, 96 / Math.max(img.width, img.height));
+      c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      done(c.toDataURL('image/png'));
+    };
+    img.onerror = fail; img.src = src;
+  }
+  $('#fLogoUrl').addEventListener('input', () => {
+    logoData = '';
+    let v = $('#fLogoUrl').value.trim();
+    if (/^data:image\//i.test(v)) {                    // Google-ээс "зургийн хаяг хуулах" хийхэд data: гардаг
+      shrinkToData(v, d => { logoData = d; $('#fLogoUrl').value = ''; previewLogo(); $('#fLogoStatus').textContent = 'Зураг орлоо ✓'; },
+        () => { $('#fLogoStatus').textContent = 'Энэ зургийг уншиж чадсангүй.'; });
+      return;
+    }
+    if (/^http:\/\//i.test(v)) { $('#fLogoUrl').value = v.replace(/^http:/i, 'https:'); }
+    previewLogo();
+  });
   $('#fUrl').addEventListener('input', previewLogo);
   $('#fLogoSite').addEventListener('click', () => {
     const icon = siteIcon($('#fUrl').value);
@@ -647,14 +679,8 @@
   $('#fLogoClr').addEventListener('click', () => { logoData = ''; $('#fLogoUrl').value = ''; previewLogo(); });
   $('#fLogo').addEventListener('change', e => {
     const f = e.target.files[0]; if (!f) return;
-    const img = new Image(), rd = new FileReader();
-    rd.onload = () => { img.src = rd.result; };
-    img.onload = () => {
-      const c = document.createElement('canvas'), s = Math.min(1, 96 / Math.max(img.width, img.height));
-      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      logoData = c.toDataURL('image/png'); previewLogo();
-    };
+    const rd = new FileReader();
+    rd.onload = () => shrinkToData(rd.result, d => { logoData = d; previewLogo(); }, () => { $('#fLogoStatus').textContent = 'Энэ файлыг зураг болгож уншиж чадсангүй.'; });
     rd.readAsDataURL(f); e.target.value = '';
   });
   $('#edF').addEventListener('submit', e => {
@@ -686,7 +712,7 @@
       </div>`;
     }).join('');
   }
-  $('#catAddBtn').addEventListener('click', () => {
+  $('#catAddBtn').addEventListener('click', () => { if (!isFull) return;
     const nm = $('#catNew').value.trim().slice(0, 40); if (!nm) return;
     cats.splice(Math.max(0, cats.findIndex(c => c[0] === 'oth')), 0, ['c' + uid().slice(0, 8), nm]);
     $('#catNew').value = ''; renderCatEditor();
@@ -696,7 +722,7 @@
     links.forEach(l => { if (l.cat === id) l.cat = 'oth'; });
     cats = cats.filter(c => c[0] !== id); renderCatEditor();
   });
-  $('#catSaveBtn').addEventListener('click', () => {
+  $('#catSaveBtn').addEventListener('click', () => { if (!isFull) return;
     document.querySelectorAll('#catList .cat-row').forEach(r => {
       const c = cats.find(x => x[0] === r.dataset.cat), v = r.querySelector('input').value.trim().slice(0, 40);
       if (c && v) c[1] = v;
@@ -706,7 +732,7 @@
 
   /* ---- Удирдлагын нууц үгс ---- */
   function renderKeys() {
-    $('#keyList').innerHTML = keys.length ? keys.map(k => `<div class="cat-row"><span>🔑 ${esc(k.label || '(нэргүй)')}</span><span></span>
+    $('#keyList').innerHTML = keys.length ? keys.map(k => `<div class="cat-row"><span>🔑 ${esc(k.label || '(нэргүй)')}</span><span class="hint">${k.role === 'member' ? 'Гишүүн (зөвхөн линк)' : 'Админ'}</span>
       <button type="button" class="ib" data-delkey="${esc(k.id)}" title="Энэ нууц үгийг устгах">🗑</button></div>`).join('')
       : '<div class="hint">Нууц үг үүсгээгүй байна.</div>';
   }
@@ -715,12 +741,13 @@
     if (!label) { $('#admErr').textContent = 'Хэнд зориулсныг бичнэ үү (ж: Дарга)'; return; }
     if (pw.length < 10) { $('#admErr').textContent = 'Нууц үг хамгийн багадаа 10 тэмдэгт байна'; return; }
     $('#admErr').textContent = 'Шифрлэж байна…';
-    keys.push({ id: uid(), label, ...(await encryptToken(token, pw)) });
+    if (!isFull) return;
+    keys.push({ id: uid(), label, role: $('#keyRole').value === 'member' ? 'member' : 'admin', ...(await encryptToken(token, pw)) });
     $('#keyLabel').value = ''; $('#keyPw').value = ''; $('#admErr').textContent = ''; renderKeys();
     save(`«${label}»-ийн нууц үг нэмэгдлээ`);
   });
   $('#keyList').addEventListener('click', e => {
-    const id = e.target.closest('[data-delkey]')?.dataset.delkey; if (!id) return;
+    const id = e.target.closest('[data-delkey]')?.dataset.delkey; if (!id || !isFull) return;
     keys = keys.filter(k => k.id !== id); renderKeys(); save('Нууц үг устгагдлаа');
   });
 
@@ -731,7 +758,9 @@
     $('#loginPw').value = ''; $('#ghTokenInp').value = '';
     $('#rememberTok').checked = !!localStorage.getItem(TOK_KEY);
     $('#jsonBox').value = ''; $('#admErr').textContent = '';
-    if (isAdmin) { renderCatEditor(); renderKeys(); }
+    document.querySelectorAll('.full-only').forEach(x => x.hidden = !isFull);
+    $('#admTitle').textContent = isFull ? 'Админ самбар' : 'Гишүүний самбар';
+    if (isFull) { renderCatEditor(); renderKeys(); }
     $('#admOv').hidden = false;
     setTimeout(() => (isAdmin ? null : $('#loginPw').focus()), 30);
   }
@@ -743,7 +772,7 @@
     if (!keys.length) await pull(true);
     const r = await decryptWithPassword(pw);
     if (!r) { $('#admErr').textContent = 'Нууц үг буруу байна'; return; }
-    try { await tryAdmin(r.token, $('#rememberTok').checked, false, r.label); afterLogin(); }
+    try { await tryAdmin(r.token, $('#rememberTok').checked, false, r.label, r.role); afterLogin(); }
     catch (err) { $('#admErr').textContent = err.message; }
   });
   $('#saveCfgBtn').addEventListener('click', async () => {
@@ -756,14 +785,14 @@
   $('#pushGistBtn').addEventListener('click', () => save('Хуулагдлаа'));
   $('#pullGistBtn').addEventListener('click', () => pull());
   $('#expJsonBtn').addEventListener('click', () => { $('#jsonBox').value = JSON.stringify({ cats, links }, null, 2); $('#jsonBox').select(); });
-  $('#impJsonBtn').addEventListener('click', () => {
+  $('#impJsonBtn').addEventListener('click', () => { if (!isFull) return;
     try {
       const d = JSON.parse($('#jsonBox').value); const bc = cats, bl = links; applyData(d, true);
       if (!links.length) { cats = bc; links = bl; throw new Error('Хоосон'); }
       $('#admOv').hidden = true; save('Импортлогдлоо');
     } catch (e) { $('#admErr').textContent = 'JSON алдаа: ' + e.message; }
   });
-  $('#resetDefBtn').addEventListener('click', () => { applyData(defaults(), true); $('#admOv').hidden = true; save('Анхдагч жагсаалт сэргээгдлээ'); });
+  $('#resetDefBtn').addEventListener('click', () => { if (!isFull) return; applyData(defaults(), true); $('#admOv').hidden = true; save('Анхдагч жагсаалт сэргээгдлээ'); });
   $('#admClose').addEventListener('click', () => $('#admOv').hidden = true);
   $('#admClose2').addEventListener('click', () => $('#admOv').hidden = true);
 
