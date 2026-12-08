@@ -508,7 +508,24 @@
     @media (max-width:900px){header{position:relative!important;}.hero-c{flex-wrap:wrap;}#mainWrap{padding:12px!important;}#mainWrap>.bar{position:sticky!important;top:8px!important;}.side{border-radius:16px!important;border:1px solid var(--line)!important;padding:12px!important;}}
     @media (max-width:600px){.hero-c .brand-l .hero-logo{height:48px!important;}.hero-main{flex-basis:100%!important;}.today{font-size:14px!important;}.chips{flex-wrap:nowrap!important;overflow-x:auto!important;}ul.link-list{grid-template-columns:1fr;gap:10px;}.row{min-height:82px!important;}}
     @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}}
-    /* ===== v31 Толгой: Монголбанк шиг хар хөх + тод бичиг ===== */
+    /* ===== v32 ☕ Амрах ===== */
+    .rest-dlg { width: min(520px, 100%); }
+    .rtabs { display: flex; gap: 6px; margin: 8px 0 12px; flex-wrap: wrap; }
+    .rtabs button { flex: 1; border-radius: 999px; }
+    .rtabs button[aria-selected="true"] { background: linear-gradient(90deg, #1565c0, #0891b2); color: #fff; border-color: transparent; }
+    .eye-ring { width: 120px; height: 120px; margin: 6px auto 10px; border-radius: 50%; display: grid; place-content: center; text-align: center;
+      background: conic-gradient(#16a34a calc(var(--p, 0) * 1%), light-dark(#dbeafe, #1e3a5f) 0); position: relative; }
+    .eye-ring::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: var(--panel); }
+    .eye-ring span, .eye-ring small { position: relative; } .eye-ring span { font: 800 36px/1 ui-monospace, monospace; color: #1565c0; } .eye-ring small { color: var(--mute); }
+    .eye-msg { text-align: center; min-height: 20px; margin-bottom: 8px; }
+    .mstat { display: flex; gap: 14px; justify-content: center; font-size: 13.5px; margin-bottom: 8px; color: var(--mute); }
+    .mgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 340px; margin: 0 auto 10px; }
+    .mgrid button { aspect-ratio: 1; font-size: 28px; padding: 0; border-radius: 12px; background: linear-gradient(135deg, #1565c0, #0891b2); color: transparent; border: 0; transition: transform .25s, background .25s; }
+    .mgrid button.open, .mgrid button.ok { background: light-dark(#eef6ff, #16263d); color: inherit; transform: rotateY(180deg) scaleX(-1); }
+    .mgrid button.ok { background: light-dark(#dcfce7, #133024); cursor: default; }
+    .joke-card { min-height: 110px; padding: 18px; border-radius: 14px; font-size: 16px; line-height: 1.55; background: light-dark(#eef6ff, #16263d); border-left: 4px solid #0891b2; margin-bottom: 10px; }
+    .toast-eye { cursor: pointer; }
+: Монголбанк шиг хар хөх + тод бичиг ===== */
     header { background: linear-gradient(180deg, #1d3f94 0%, #163580 55%, #122c6b 100%) !important; border-bottom: 1px solid #0e2458 !important; box-shadow: 0 6px 22px rgba(10,30,80,.28) !important; color: #eef4ff; }
     header .greet { background: linear-gradient(90deg, #ffffff, #cfe6ff, #b9f3dc, #ffffff); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
     header .today, header #today { color: #dce8ff !important; }
@@ -560,6 +577,7 @@
             <span id="roleBadge" class="role-pill">Хэрэглэгч</span>
             <button id="syncBtn" title="Линкийн жагсаалтыг дахин татах">↻ <span class="lbl">Шинэчлэх</span></button>
             <button id="favBtn" title="Зөвхөн дуртай линкүүдийг харуулах / бүгдийг харуулах" aria-pressed="false">⭐ <span class="lbl">Дуртай</span></button>
+            <button id="restBtn" class="rest-btn" title="Нүд амраах 20-20-20, жижиг тоглоом, онигоо">☕ <span class="lbl">Амрах</span></button>
             <button id="addBtn" class="primary">+ <span>Линк нэмэх</span></button>
             <button id="missBtn" class="miss-btn" hidden title="Дутуу болон устгагдсан линкүүд — нэг нэгээр эсвэл бүгдийг сэргээх">+ <span class="lbl">Дутуу линк нэмэх</span> <b id="missN"></b></button>
             <button id="layBtn" title="Хайрцгуудыг чирж байрлуулах, хэмжээг өөрчлөх (зөвхөн админ)" hidden>✏️ <span class="lbl">Байршил засах</span></button>
@@ -682,6 +700,11 @@
         <textarea id="quoteBox" spellcheck="false" style="min-height:160px"></textarea>
         <div class="dbar" style="margin-top:6px"><span class="hint grow" id="quoteN"></span><button type="button" id="quoteDefBtn">Анхдагч руу буцаах</button><button type="button" class="primary" id="quoteSaveBtn">Ишлэл хадгалах</button></div>
         <hr class="sep">
+        <h4>😄 Онигоо, сонин баримт (☕ Амрах)</h4>
+        <div class="hint" style="margin-bottom:6px">Нэг мөрөнд нэг онигоо/баримт. Ажлын орчинд тохирох, хэнийг ч доромжлохгүй байх.</div>
+        <textarea id="jokeBox" spellcheck="false" style="min-height:120px"></textarea>
+        <div class="dbar" style="margin-top:6px"><span class="hint grow" id="jokeN"></span><button type="button" id="jokeDefBtn">Анхдагч руу буцаах</button><button type="button" class="primary" id="jokeSaveBtn">Онигоо хадгалах</button></div>
+        <hr class="sep">
       <h4>Ангилал (цэс)</h4>
       <div class="hint" style="margin-bottom:8px">Дарааллыг үндсэн хуудсан дээр ангиллын гарчиг эсвэл дээд талын чипийг чирж солино.</div>
       <div id="catBox">
@@ -724,6 +747,34 @@
   <b>✏️ Байршил засах</b><span class="hint">Хайрцгийг толгойгоор нь чирнэ · баруун доод булангаас хэмжээг өөрчилнө · самбарын ирмэгийг чирж өргөнийг тохируулна</span>
   <button type="button" id="layAdd">+ Хайрцаг</button><button type="button" class="danger" id="layReset">Анхны байдал</button>
   <button type="button" id="layCancel">Болих</button><button type="button" class="primary" id="laySave">Хадгалах</button>
+</div>
+
+<div class="ov" id="restOv" hidden>
+  <div class="dlg rest-dlg">
+    <h3>☕ Түр амрах</h3>
+    <div class="rtabs" role="tablist">
+      <button type="button" role="tab" data-rt="eye" aria-selected="true">👁 Нүд амраах</button>
+      <button type="button" role="tab" data-rt="game" aria-selected="false">🧩 Тоглоом</button>
+      <button type="button" role="tab" data-rt="joke" aria-selected="false">😄 Онигоо</button>
+    </div>
+    <div class="rpane" data-rp="eye">
+      <p><b>20-20-20 дүрэм:</b> 20 минут тутамд 20 секундийн турш 6 метрээс (20 фут) цааш алсад харна. Нүдээ хэд хэдэн удаа анивчуулж, мөрөө суллаарай.</p>
+      <div class="eye-ring"><span id="eyeT">20</span><small>сек</small></div>
+      <div class="hint eye-msg" id="eyeMsg">Бэлэн үү? «Эхлэх» дарж, цонхоор алсад хараарай.</div>
+      <div class="dbar"><label class="hint grow"><input type="checkbox" id="eyeRem"> 20 мин тутам сануулах</label><button type="button" class="primary" id="eyeGo">▶ Эхлэх</button></div>
+    </div>
+    <div class="rpane" data-rp="game" hidden>
+      <p>Ижил хосыг олж нээгээрэй. Цөөн алхам, бага хугацаа = сайн оноо.</p>
+      <div class="mstat"><span>Алхам: <b id="mMoves">0</b></span><span>Хугацаа: <b id="mTime">0</b> сек</span><span>Шилдэг: <b id="mBest">—</b></span></div>
+      <div class="mgrid" id="mGrid"></div>
+      <div class="dbar"><span class="hint grow" id="mMsg"></span><button type="button" id="mNew">🔄 Шинэ тоглоом</button></div>
+    </div>
+    <div class="rpane" data-rp="joke" hidden>
+      <div class="joke-card" id="jokeTxt"></div>
+      <div class="dbar"><span class="hint grow" id="jokeIdx"></span><button type="button" class="primary" id="jokeNext">😄 Дараагийнх</button></div>
+    </div>
+    <div class="dbar" style="margin-top:10px"><button type="button" class="grow" id="restClose">Хаах</button></div>
+  </div>
 </div>
 
 <div class="ov" id="lockOv" hidden>
@@ -883,6 +934,7 @@
     if (d && d.layout && typeof d.layout === 'object') layout = cleanLayout(d.layout); else if (!keepKeys) layout = null;
     if (d && Array.isArray(d.log)) log = cleanLog(d.log); else if (!keepKeys) log = [];
     if (d && Array.isArray(d.quotes)) quotes = cleanQuotes(d.quotes); else if (!keepKeys) quotes = null;
+    if (d && Array.isArray(d.jokes)) jokes = cleanQuotes(d.jokes); else if (!keepKeys) jokes = null;
     dropDeleted();
     queueMicrotask(() => applyLayout());
   }
@@ -921,14 +973,14 @@
   }
   const defaults = () => ({ cats: DEF_CATS, links: DEF_LINKS.map(([cat, name, url, note, logo], i) => ({ cat, name, url, note, logo, order: i })) });
 
-  let cats = DEF_CATS, links = [], keys = [], deleted = [], trash = [], undeleted = new Set(), layout = null, log = [], quotes = null;
+  let cats = DEF_CATS, links = [], keys = [], deleted = [], trash = [], undeleted = new Set(), layout = null, log = [], quotes = null, jokes = null;
   try { applyData(JSON.parse(localStorage.getItem(LS_CACHE) || 'null') || defaults()); } catch { applyData(defaults()); }
   let token = sessionStorage.getItem(TOK_KEY) || localStorage.getItem(TOK_KEY) || '';
   // isAdmin = линк засах эрхтэй (гишүүн эсвэл админ); isFull = бүрэн админ (ангилал, нууц үг)
   let isAdmin = false, isFull = false, who = sessionStorage.getItem(WHO_KEY) || localStorage.getItem(WHO_KEY) || '', activeCat = 'all', q = '';
   let savedRole = sessionStorage.getItem(ROLE_KEY) || localStorage.getItem(ROLE_KEY) || 'admin';
 
-  const payload = () => ({ updated: new Date().toISOString(), cats, links, keys, deleted, trash, layout, log, quotes });
+  const payload = () => ({ updated: new Date().toISOString(), cats, links, keys, deleted, trash, layout, log, quotes, jokes });
   const cache = () => localStorage.setItem(LS_CACHE, JSON.stringify({ cats, links, keys, deleted, trash, layout, log, quotes }));
   const hdr = (auth) => { const h = { Accept: 'application/vnd.github+json' }; if (auth && token) h.Authorization = `Bearer ${token}`; return h; };
 
@@ -1468,7 +1520,7 @@
     $('#admTitle').textContent = isFull ? 'Админ самбар' : 'Гишүүний самбар';
     if (isFull) { renderCatEditor(); renderKeys(); }
     if (isAdmin) renderLog();
-    if (isFull) { $('#quoteBox').value = (quotes && quotes.length ? quotes : APHORISMS).join('\n'); updQN(); }
+    if (isFull) { $('#quoteBox').value = (quotes && quotes.length ? quotes : APHORISMS).join('\n'); updQN(); $('#jokeBox').value = (jokes && jokes.length ? jokes : JOKES).join('\n'); updJN(); }
     $('#admOv').hidden = false;
     setTimeout(() => (isAdmin ? null : $('#loginPw').focus()), 30);
   }
@@ -1482,6 +1534,17 @@
   $('#quoteDefBtn').addEventListener('click', () => {
     if (!isFull || !confirm('Ишлэлүүдийг анхдагч жагсаалтаар солих уу?')) return;
     quotes = null; $('#quoteBox').value = APHORISMS.join('\n'); updQN(); save('Ишлэл анхдагч руу буцлаа');
+  });
+  const updJN = () => { $('#jokeN').textContent = $('#jokeBox').value.split('\n').filter(x => x.trim()).length + ' онигоо' + (jokes && jokes.length ? '' : ' (анхдагч)'); };
+  $('#jokeBox').addEventListener('input', updJN);
+  $('#jokeSaveBtn').addEventListener('click', () => {
+    if (!isFull) return; const q = cleanQuotes($('#jokeBox').value.split('\n'));
+    if (!q.length) { $('#admErr').textContent = 'Дор хаяж нэг онигоо бичнэ үү'; return; }
+    jokes = q; $('#jokeBox').value = q.join('\n'); updJN(); save('Онигоо шинэчлэгдлээ', q.length + ' онигоо');
+  });
+  $('#jokeDefBtn').addEventListener('click', () => {
+    if (!isFull || !confirm('Онигоог анхдагч жагсаалтаар солих уу?')) return;
+    jokes = null; $('#jokeBox').value = JOKES.join('\n'); updJN(); save('Онигоо анхдагч руу буцлаа');
   });
   async function renderLog() {
     const p2 = n => String(n).padStart(2, '0');
@@ -1573,7 +1636,7 @@
   $('#lockCancel').addEventListener('click', () => $('#lockOv').hidden = true);
   document.addEventListener('keydown', e => {
     if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); }
-    if (e.key === 'Escape') { ['#edOv', '#admOv', '#lockOv', '#missOv'].forEach(s => $(s).hidden = true); if (!$('#ringOv').hidden) stopRing(); }
+    if (e.key === 'Escape') { ['#edOv', '#admOv', '#lockOv', '#missOv', '#restOv'].forEach(s => $(s).hidden = true); stopEye(); if (!$('#ringOv').hidden) stopRing(); }
   });
 
   /* ---- Мэндчилгээ, солигддог ишлэл ---- */
@@ -1829,6 +1892,99 @@
   renderTd();
 
   /* ---- Толгойн цас: canvas дээр жижиг дугуй ширхэгүүд аажуухан унаж, салхинд хэлбэлзэнэ ---- */
+  /* ---- ☕ Амрах: 20-20-20, санах ойн тоглоом, онигоо ---- */
+  const JOKES = [
+    'Сонин баримт: Хүний нүд минутад дунджаар 15–20 удаа анивчдаг ч дэлгэц ширтэхэд энэ нь бараг хоёр дахин цөөрдөг. Одоо 5 удаа анивчаарай 😉',
+    'Програмист дэлгүүрт явахад эхнэр нь: «Талх ав, өндөг байвал 10-ыг ав» гэжээ. Тэр 10 талх бариад иржээ.',
+    'Сонин баримт: Монгол Улсын нутаг дэвсгэр Их Британиас 6 дахин том.',
+    '— Хамгийн их хэрэглэгддэг товч аль вэ? — Ctrl+Z. Амьдралд ч ийм товч байсан бол...',
+    'Сонин баримт: Зөгийн бал муудахгүй. Египетийн пирамидаас олдсон 3000 жилийн балыг одоо ч идэж болохуйц байжээ.',
+    'Даргадаа: «Би ажлаа хийчихлээ.» Дарга: «Тэгвэл одоо өчигдрийнхөө ажлыг хий.»',
+    'Сонин баримт: Наалдамхай цаас (sticky note) нь буруу болсон цавууны туршилтаас санамсаргүй бий болсон.',
+    'Excel: «Энэ тоо таны огноо мөн үү?» Хэрэглэгч: «Үгүй.» Excel: «За, огноо болголоо.»',
+    'Сонин баримт: Тэмээ гурван зовхитой — элсэн шуурганаас нүдээ хамгаалдаг.',
+    'Компьютер удаан байна гэж гомдоллоход IT: «Унтраагаад асаасан уу?» — Энэ асуулт асуудлын 80%-ийг шийддэг гэдэг.',
+    'Сонин баримт: Хүний тархи өдөрт 60–70 мянга орчим бодол боловсруулдаг гэж үздэг. Одоо нэгийг нь «амрах» гэж бодъё.',
+    'Хурлын 3 үе шат: 1) Хэзээ эхлэх вэ? 2) Яагаад энд байгаа вэ? 3) Дараагийн хурлыг хэзээ хийх вэ?',
+    'Сонин баримт: Найман хөлт далайн амьтан (наймаалж) гурван зүрхтэй.',
+    '— Яагаад нууц үгээ «буруу» гэж тавьсан бэ? — Мартсан үед систем «Таны нууц үг буруу» гэж сануулдаг юм.',
+    'Сонин баримт: Хүн өдөрт дунджаар 2 литр орчим ус уух хэрэгтэй. Одоо нэг аяга ус уугаарай 💧',
+    'Файлын нэр: «Тайлан_эцсийн.docx», «Тайлан_эцсийн_2.docx», «Тайлан_ЖИНХЭНЭ_эцсийн.docx»... Таньж байна уу?',
+    'Сонин баримт: Хамгийн анхны компьютерийн «bug» бол жинхэнэ эрвээхэй байжээ — 1947 онд реле дотор гацсан.',
+    'Хуанли: Даваа гараг ирэхэд 7 хоног, Баасан гараг ирэхэд 7 жил шиг санагддаг.',
+    'Сонин баримт: Монгол бичиг босоо бичигддэг дэлхийн цөөн бичгийн нэг.',
+    '— Чи яагаад ширээн дээрээ ургамал тавьсан бэ? — Ядаж нэг нь ажил дээрээ ургаж байг гэж.',
+    'Сонин баримт: Инээх нь стрессийн гормоныг бууруулж, дархлааг дэмждэг. Тиймээс энэ онигоо эрүүл мэндэд тустай 😄',
+    'Кофе машин эвдэрсэн өдөр оффисын бүтээмж 50% буурдаг гэсэн судалгаа... бидний өөрсдийн ажиглалт.',
+    'Сонин баримт: Хүний бие биеийнхээ жингийн 60 орчим хувь нь ус.',
+    'Принтер яг чухал баримт хэвлэх үед л «цаас гацлаа» гэдэг. Энэ бол байгалийн хууль.',
+    'Сонин баримт: 20 секунд алсад харахад нүдний булчин суларч, ядаргаа мэдэгдэхүйц буурдаг.',
+    '«Би 5 минут амраад ирье» — дэлхийн хамгийн уян хатан хэмжээ бол «5 минут».',
+    'Сонин баримт: Говийн цөлд өвөл −40°C, зун +40°C хүрэх нь бий — 80 градусын зөрүү!',
+    'Имэйлийн хамгийн аюултай товч: «Бүгдэд хариулах».',
+    'Сонин баримт: Босоо байрлалд 1 минут сунаж, суниах нь цусны эргэлтийг сайжруулдаг. Одоо босоод сунаарай 🙆',
+    'Ажилтан: «Энэ ажлыг хэзээ дуусгах вэ?» Дарга: «Өчигдөр.»'
+  ];
+  const JL = () => jokes && jokes.length ? jokes : JOKES;
+  let eyeTm = 0, jokeBag = [], jokeCur = -1;
+  function stopEye() { clearInterval(eyeTm); eyeTm = 0; }
+  function restTab(t) {
+    document.querySelectorAll('#restOv [data-rt]').forEach(b => b.setAttribute('aria-selected', b.dataset.rt === t));
+    document.querySelectorAll('#restOv [data-rp]').forEach(p => p.hidden = p.dataset.rp !== t);
+    if (t === 'game' && !$('#mGrid').children.length) newMem();
+    if (t === 'joke' && jokeCur < 0) nextJoke();
+  }
+  function openRest(t) { $('#restOv').hidden = false; restTab(t || 'eye'); }
+  $('#restBtn').addEventListener('click', () => openRest());
+  $('#restClose').addEventListener('click', () => { $('#restOv').hidden = true; stopEye(); });
+  document.querySelectorAll('#restOv [data-rt]').forEach(b => b.addEventListener('click', () => restTab(b.dataset.rt)));
+  /* 20-20-20 */
+  const EYE_KEY = 'tl_eye', eyeSet = (n) => { $('#eyeT').textContent = n; $('.eye-ring').style.setProperty('--p', (20 - n) * 5); };
+  $('#eyeRem').checked = localStorage.getItem(EYE_KEY) === '1';
+  $('#eyeRem').addEventListener('change', e => { localStorage.setItem(EYE_KEY, e.target.checked ? '1' : '0'); localStorage.setItem(EYE_KEY + '_at', Date.now());
+    if (e.target.checked && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission(); });
+  $('#eyeGo').addEventListener('click', () => {
+    stopEye(); let n = 20; eyeSet(n); $('#eyeMsg').textContent = '👀 Алсад хараарай… нүдээ анивчаарай';
+    eyeTm = setInterval(() => { n--; eyeSet(n);
+      if (n <= 0) { stopEye(); $('#eyeMsg').textContent = '✅ Сайн байна! Нүд тань амарлаа.'; localStorage.setItem(EYE_KEY + '_at', Date.now()); try { unlockAudio(); actx && (() => { const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime; o.frequency.value = 660; o.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.15, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + .5); o.start(t); o.stop(t + .52); })(); } catch {} }
+    }, 1000);
+  });
+  setInterval(() => {
+    if (localStorage.getItem(EYE_KEY) !== '1') return;
+    const at = +localStorage.getItem(EYE_KEY + '_at') || 0; if (Date.now() - at < 20 * 60e3) return;
+    localStorage.setItem(EYE_KEY + '_at', Date.now());
+    if ('Notification' in window && Notification.permission === 'granted' && document.hidden) { try { const n = new Notification('👁 Нүдээ амраах цаг', { body: '20 секунд алсад хараарай (20-20-20).', tag: 'tl-eye' }); n.onclick = () => { window.focus(); n.close(); openRest('eye'); }; } catch {} }
+    else toast('👁 20 минут боллоо — 20 секунд алсад хараарай. «☕ Амрах» дарж тоолуур эхлүүлнэ үү.');
+  }, 30e3);
+  /* Санах ойн тоглоом */
+  const MEM_E = ['🍎', '🚀', '🎈', '🐟', '🌙', '🎵', '📚', '🧊', '🌲', '🐳', '🔑', '⚽'];
+  let mOpen = [], mMoves = 0, mOk = 0, mT0 = 0, mTm = 0, mLock = false;
+  function newMem() {
+    clearInterval(mTm); mOpen = []; mMoves = 0; mOk = 0; mT0 = 0; mLock = false;
+    const pick = [...MEM_E].sort(() => Math.random() - .5).slice(0, 8), deck = [...pick, ...pick].sort(() => Math.random() - .5);
+    $('#mGrid').innerHTML = deck.map((e, i) => `<button type="button" data-e="${e}" aria-label="Карт ${i + 1}">${e}</button>`).join('');
+    $('#mMoves').textContent = 0; $('#mTime').textContent = 0; $('#mMsg').textContent = '';
+    const b = JSON.parse(localStorage.getItem('tl_mem_best') || 'null'); $('#mBest').textContent = b ? `${b.m} алхам / ${b.s}с` : '—';
+  }
+  $('#mGrid').addEventListener('click', e => {
+    const c = e.target.closest('button'); if (!c || mLock || c.classList.contains('open') || c.classList.contains('ok')) return;
+    if (!mT0) { mT0 = Date.now(); mTm = setInterval(() => $('#mTime').textContent = Math.round((Date.now() - mT0) / 1000), 1000); }
+    c.classList.add('open'); mOpen.push(c); if (mOpen.length < 2) return;
+    mMoves++; $('#mMoves').textContent = mMoves; const [a, b] = mOpen; mOpen = [];
+    if (a.dataset.e === b.dataset.e) { a.className = b.className = 'ok'; mOk++;
+      if (mOk === 8) { clearInterval(mTm); const s = Math.round((Date.now() - mT0) / 1000); $('#mTime').textContent = s;
+        const best = JSON.parse(localStorage.getItem('tl_mem_best') || 'null'), nb = !best || mMoves < best.m || (mMoves === best.m && s < best.s);
+        if (nb) localStorage.setItem('tl_mem_best', JSON.stringify({ m: mMoves, s }));
+        $('#mMsg').textContent = `🎉 Баяр хүргэе! ${mMoves} алхам, ${s} сек${nb ? ' — шинэ дээд амжилт!' : ''}`; $('#mBest').textContent = nb ? `${mMoves} алхам / ${s}с` : $('#mBest').textContent; } }
+    else { mLock = true; setTimeout(() => { a.classList.remove('open'); b.classList.remove('open'); mLock = false; }, 700); }
+  });
+  $('#mNew').addEventListener('click', newMem);
+  /* Онигоо (shuffle-bag — давтагдахгүй) */
+  function nextJoke() {
+    const L = JL(); if (!jokeBag.length) { jokeBag = L.map((_, i) => i).sort(() => Math.random() - .5); if (jokeBag[jokeBag.length - 1] === jokeCur && jokeBag.length > 1) jokeBag.reverse(); }
+    jokeCur = jokeBag.pop(); $('#jokeTxt').textContent = L[jokeCur] || ''; $('#jokeIdx').textContent = (L.length - jokeBag.length) + ' / ' + L.length;
+  }
+  $('#jokeNext').addEventListener('click', nextJoke);
   (function hdrSnow() {
     const cv = $('#hdrSnow'); if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const cx = cv.getContext && cv.getContext('2d'); if (!cx) return; let W = 0, H = 0, dpr = 1, flakes = [], raf = 0, last = 0;
