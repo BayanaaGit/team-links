@@ -185,6 +185,7 @@
     .log-box time { color: var(--mute); font-variant-numeric: tabular-nums; }
     .lock-f .chk { display: flex; gap: 6px; align-items: center; font-weight: 600; cursor: pointer; } .lock-f input[type=password] { margin-top: 6px; }
     .row a.main.locked .url { color: light-dark(#0b7a50, #7fe0b5); }
+    .sync-at { font-size: 10.5px; text-align: center; margin-top: 4px; }
     .rate { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: light-dark(rgba(255,255,255,.75), rgba(255,255,255,.05)); white-space: nowrap; }
     .rate i { font-style: normal; font-size: 11.5px; } .rate.up i { color: light-dark(#0b7a50, #7fe0b5); } .rate.dn i { color: light-dark(#c62828, #ff8a80); }
     .quote-wrap:hover .quote.run { animation-play-state: paused; }
@@ -524,6 +525,7 @@
             <button id="layBtn" title="Хайрцгуудыг чирж байрлуулах, хэмжээг өөрчлөх (зөвхөн админ)" hidden>✏️ <span class="lbl">Байршил засах</span></button>
             <button id="logoutBtn" title="Админ горимоос гарах" hidden>Гарах</button>
           </div>
+          <div class="hint sync-at" id="syncAt"></div>
           <div class="sub">
             <span id="modeBadge" class="mode-pill local">Ачаалж байна…</span>
           </div>
@@ -891,6 +893,16 @@
   const hdr = (auth) => { const h = { Accept: 'application/vnd.github+json' }; if (auth && token) h.Authorization = `Bearer ${token}`; return h; };
 
   /* ---- Унших: эхлээд API (шинэ), дараа нь raw (кэштэй) ---- */
+  let lastPull = 0;
+  function syncStamp() { const d = new Date(lastPull), p = n => String(n).padStart(2, '0'); const el = $('#syncAt'); if (el && lastPull) el.textContent = `Сүүлд шинэчилсэн: ${p(d.getHours())}:${p(d.getMinutes())} · 10 мин тутам автомат`; }
+  // Автомат синк: 10 мин тутам, таб харагдаж байх үед, засварын цонх нээлттэй биш үед
+  function autoPull() {
+    if (document.hidden || document.body.classList.contains('lay-edit')) return;
+    if (['#edOv', '#admOv', '#missOv', '#lockOv'].some(x => $(x) && !$(x).hidden)) return;
+    if (Date.now() - lastPull >= 10 * 60 * 1000 - 5000) pull(true);
+  }
+  setInterval(autoPull, 60 * 1000);
+  document.addEventListener('visibilitychange', autoPull);
   async function pull(silent) {
     try {
       let d;
@@ -903,7 +915,7 @@
         if (!rr.ok) throw new Error(rr.status);
         d = await rr.json();
       }
-      applyData(d); cache(); render();
+      applyData(d); cache(); render(); lastPull = Date.now(); syncStamp();
       if (!silent) toast('Шинэчлэгдлээ');
     } catch (e) { toast('Уншиж чадсангүй (' + e.message + '). Сүүлд хадгалсан жагсаалтыг харуулж байна.'); }
     setMode();
