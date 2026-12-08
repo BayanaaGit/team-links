@@ -175,7 +175,6 @@
     .logo-box { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px; border-radius: var(--r-md); background: var(--panel-2); border: 1px solid var(--line); }
     .logo-box .badge { width: 52px; height: 52px; }
     .logo-controls { display: grid; gap: 7px; }
-    input[type="checkbox"] { width: 16px; height: 16px; min-height: 0; padding: 0; margin: 0; flex: none; accent-color: var(--accent); }
     .logo-url-row input { min-height: 34px; height: 34px; font-size: 13px; padding: 5px 10px; }
     .logo-btns { display: flex; gap: 6px; flex-wrap: wrap; }
     .logo-btns button, .logo-btns .btn { min-height: 30px; padding: 4px 10px; font-size: 12.5px; }
@@ -373,15 +372,10 @@
     if (!GIST_ID) { setMode(); return; }
     try {
       let arr;
-      // Эхлээд API-гаас (шууд шинэ өгөгдөл); үзэгчид token-гүй, IP-д цагт 60 хүсэлт хүртэл
-      const h = { Accept: 'application/vnd.github+json' };
-      if (isAdmin) h.Authorization = `Bearer ${token}`;
-      const ra = await fetch(`https://api.github.com/gists/${encodeURIComponent(GIST_ID)}`, { headers: h, cache: 'no-store' }).catch(() => null);
-      const fa = ra && ra.ok ? (await ra.json()).files?.[GIST_FILENAME] : null;
-      if (fa && !fa.truncated) {
-        arr = JSON.parse(fa.content || '[]');
-      } else if (isAdmin && !fa) {
-        throw new Error(ra ? ra.status : 'сүлжээ');
+      if (isAdmin) {
+        const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(GIST_ID)}`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+        if (!r.ok) throw new Error(r.status);
+        const g = await r.json(); arr = JSON.parse(g.files?.[GIST_FILENAME]?.content || '[]');
       } else {
         const r = await fetch(`https://gist.githubusercontent.com/${encodeURIComponent(GIST_OWNER)}/${encodeURIComponent(GIST_ID)}/raw/${GIST_FILENAME}?t=${Date.now()}`, { cache: 'no-store' });
         if (!r.ok) throw new Error(r.status);
