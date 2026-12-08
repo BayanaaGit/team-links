@@ -186,6 +186,9 @@
     .lock-f .chk { display: flex; gap: 6px; align-items: center; font-weight: 600; cursor: pointer; } .lock-f input[type=password] { margin-top: 6px; }
     .row a.main.locked .url { color: light-dark(#0b7a50, #7fe0b5); }
     .sync-at { font-size: 10.5px; text-align: center; margin-top: 4px; }
+    .ib.star { color: light-dark(#94a3b8, #64748b); font-size: 15px; } .ib.star.on { color: light-dark(#1565c0, #6ab0ff); } .ib.star:hover { color: light-dark(#1565c0, #6ab0ff); }
+    #favBtn.on { background: linear-gradient(135deg, #1565c0, #0891b2); color: #fff; border-color: transparent; }
+    .favgrp { border: 1.5px solid light-dark(#c6dbf3, #33507a); border-radius: 16px; padding: 6px 10px 10px; background: light-dark(#f5faff, rgba(255,255,255,.03)); margin-bottom: 14px; }
     .rate { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: light-dark(rgba(255,255,255,.75), rgba(255,255,255,.05)); white-space: nowrap; }
     .rate i { font-style: normal; font-size: 11.5px; } .rate.up i { color: light-dark(#0b7a50, #7fe0b5); } .rate.dn i { color: light-dark(#c62828, #ff8a80); }
     .quote-wrap:hover .quote.run { animation-play-state: paused; }
@@ -520,6 +523,7 @@
             <button id="adminBtn" title="Админ тохиргоо">⚙️ <span class="lbl">Админ</span></button>
             <span id="roleBadge" class="role-pill">Хэрэглэгч</span>
             <button id="syncBtn" title="Линкийн жагсаалтыг дахин татах">↻ <span class="lbl">Шинэчлэх</span></button>
+            <button id="favBtn" title="Зөвхөн дуртай линкүүдийг харуулах / бүгдийг харуулах" aria-pressed="false">⭐ <span class="lbl">Дуртай</span></button>
             <button id="addBtn" class="primary">+ <span>Линк нэмэх</span></button>
             <button id="missBtn" class="miss-btn" hidden title="Дутуу болон устгагдсан линкүүд — нэг нэгээр эсвэл бүгдийг сэргээх">+ <span class="lbl">Дутуу линк нэмэх</span> <b id="missN"></b></button>
             <button id="layBtn" title="Хайрцгуудыг чирж байрлуулах, хэмжээг өөрчлөх (зөвхөн админ)" hidden>✏️ <span class="lbl">Байршил засах</span></button>
@@ -893,8 +897,12 @@
   const hdr = (auth) => { const h = { Accept: 'application/vnd.github+json' }; if (auth && token) h.Authorization = `Bearer ${token}`; return h; };
 
   /* ---- Унших: эхлээд API (шинэ), дараа нь raw (кэштэй) ---- */
+  // ⭐ Миний дуртай — хүн бүрийн хөтөчид (localStorage), URL-аар
+  const FAV_KEY = 'tl_favs';
+  let favs = new Set((() => { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch { return []; } })().filter(x => typeof x === 'string'));
+  let favOnly = localStorage.getItem(FAV_KEY + '_only') === '1';
   let lastPull = 0;
-  function syncStamp() { const d = new Date(lastPull), p = n => String(n).padStart(2, '0'); const el = $('#syncAt'); if (el && lastPull) el.textContent = `Сүүлд шинэчилсэн: ${p(d.getHours())}:${p(d.getMinutes())} · 10 мин тутам автомат`; }
+  function syncStamp() { const d = new Date(lastPull), p = n => String(n).padStart(2, '0'); const el = $('#syncAt'); if (el && lastPull) { el.textContent = `Шинэчилсэн ${p(d.getHours())}:${p(d.getMinutes())}`; el.title = '10 минут тутам автоматаар шинэчлэгдэнэ'; } }
   // Автомат синк: 10 мин тутам, таб харагдаж байх үед, засварын цонх нээлттэй биш үед
   function autoPull() {
     if (document.hidden || document.body.classList.contains('lay-edit')) return;
@@ -1171,24 +1179,30 @@
       return `<button class="chip" data-cat="${esc(id)}" aria-pressed="${activeCat === id}" ${isFull && id !== 'all' ? 'draggable="true"' : ''}>${esc(nm)}<b>${n}</b></button>`;
     }).join('');
     $('#totalCount').textContent = `Нийт ${links.length} линк`;
-    const html = cats.filter(([id]) => activeCat === 'all' || activeCat === id).map(([id, nm]) => {
+    const html = favOnly ? '' : cats.filter(([id]) => activeCat === 'all' || activeCat === id).map(([id, nm]) => {
       const items = shown.filter(l => l.cat === id).sort((a, b) => a.order - b.order);
       if (!items.length && !isAdmin) return '';
       return `<section class="group ${esc(id)}" data-cat="${esc(id)}" style="--gh:${hue(id)}">
         <div class="gh" ${isFull ? 'draggable="true" title="Ангиллыг чирж байрыг нь солих"' : ''}>${isFull ? '<span class="cgrip">⋮⋮</span>' : ''}<span class="dot"></span><h2>${esc(nm)}</h2><span class="cnt">${items.length}</span></div>
-        <ul class="link-list">${items.map(l => {
+        <ul class="link-list">${items.map(l => rowHtml(l, isAdmin)).join('')}</ul></section>`;
+    }).join('');
+    const favL = shown.filter(l => favs.has(nurl(l.url)));
+    const favHtml = (activeCat === 'all' || favOnly) && favL.length ? `<section class="group favgrp" style="--gh:45"><div class="gh"><span class="dot"></span><h2>⭐ Миний дуртай</h2><span class="cnt">${favL.length}</span></div>
+      <ul class="link-list">${favL.map(l => rowHtml(l, false)).join('')}</ul></section>` : '';
+    $('#favBtn').setAttribute('aria-pressed', favOnly); $('#favBtn').classList.toggle('on', favOnly);
+    $('#list').innerHTML = favOnly ? (favHtml || '<div class="empty">Дуртай линк алга. Карт дээрх ☆ дээр дарж нэмнэ үү.</div>') : (favHtml + html || '<div class="empty">Линк олдсонгүй.</div>');
+    $('#list').querySelectorAll('.badge img').forEach(img => img.addEventListener('error', () => img.remove(), { once: true }));
+  }
+  function rowHtml(l, drg) {
           let host = ''; try { host = new URL(l.url).hostname; } catch {}
-          return `<li class="row" data-id="${esc(l.id)}" ${isAdmin ? 'draggable="true"' : ''}>
-            ${isAdmin ? '<button class="grip" title="Чирж байршуулах" aria-label="Чирэх">⋮⋮</button>' : '<span></span>'}
+          const fav = favs.has(nurl(l.url));
+          return `<li class="row" data-id="${esc(l.id)}" ${drg ? 'draggable="true"' : ''}>
+            ${drg ? '<button class="grip" title="Чирж байршуулах" aria-label="Чирэх">⋮⋮</button>' : '<span></span>'}
             <a class="main${l.enc ? ' locked' : ''}" href="${l.enc ? '#' : esc(l.url)}" ${l.enc ? `data-lock="${esc(l.id)}"` : 'target="_blank" rel="noopener noreferrer"'}>${badge(l)}
               <span class="txt"><span class="nm"><strong>${l.enc ? '🔒 ' : ''}${esc(l.name || host)}</strong>${l.note ? `<span class="tag">${esc(l.note)}</span>` : ''}</span>
               <span class="url"><b>${esc(host)}</b>${l.enc ? ' · нууц үгтэй' : esc(l.url.slice(l.url.indexOf(host) + host.length))}</span></span></a>
-            <span class="acts">${isAdmin ? `<button class="ib" data-edit="${esc(l.id)}" title="Засах" aria-label="Засах">✎</button>` : ''}</span>
+            <span class="acts"><button class="ib star${fav ? ' on' : ''}" data-fav="${esc(l.id)}" title="${fav ? 'Дуртайгаас хасах' : 'Дуртайд нэмэх'}" aria-label="Дуртай">${fav ? '★' : '☆'}</button>${isAdmin ? `<button class="ib" data-edit="${esc(l.id)}" title="Засах" aria-label="Засах">✎</button>` : ''}</span>
           </li>`;
-        }).join('')}</ul></section>`;
-    }).join('');
-    $('#list').innerHTML = html || '<div class="empty">Линк олдсонгүй.</div>';
-    $('#list').querySelectorAll('.badge img').forEach(img => img.addEventListener('error', () => img.remove(), { once: true }));
   }
 
   /* ---- Чирэх: линк (мөр) болон ангилал (гарчиг / чип) ---- */
@@ -1216,7 +1230,7 @@
   });
   document.addEventListener('dragend', clearDrag);
   $('#list').addEventListener('dragover', e => {
-    if (!drag) return; const g = e.target.closest('.group'); if (!g) return; e.preventDefault();
+    if (!drag) return; const g = e.target.closest('.group:not(.favgrp)'); if (!g) return; e.preventDefault();
     document.querySelectorAll('.drop-target,.cat-target').forEach(x => x.classList.remove('drop-target', 'cat-target'));
     g.classList.add(drag.type === 'cat' ? 'cat-target' : 'drop-target');
   });
@@ -1229,7 +1243,7 @@
     const id = drag.id; clearDrag(); moveCat(id, b.dataset.cat);
   });
   $('#list').addEventListener('drop', e => {
-    if (!drag) return; const g = e.target.closest('.group'); if (!g) return; e.preventDefault();
+    if (!drag) return; const g = e.target.closest('.group:not(.favgrp)'); if (!g) return; e.preventDefault();
     const d = drag; clearDrag();
     if (d.type === 'cat') return isFull && moveCat(d.id, g.dataset.cat);
     const moving = links.find(l => l.id === d.id); if (!moving) return;
@@ -1487,9 +1501,12 @@
   $('#q').addEventListener('input', e => { q = e.target.value; render(); });
   $('#chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { activeCat = b.dataset.cat; render(); } });
   $('#list').addEventListener('click', e => {
+    const st = e.target.closest('[data-fav]');
+    if (st) { const l = links.find(x => x.id === st.dataset.fav); if (l) { const u = nurl(l.url); favs.has(u) ? favs.delete(u) : favs.add(u); localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); render(); } return; }
     const lk = e.target.closest('a[data-lock]'); if (lk) { e.preventDefault(); openLock(lk.dataset.lock); return; }
     const b = e.target.closest('[data-edit]'); if (b) openEd(links.find(l => l.id === b.dataset.edit));
   });
+  $('#favBtn').addEventListener('click', () => { favOnly = !favOnly; localStorage.setItem(FAV_KEY + '_only', favOnly ? '1' : '0'); render(); });
   /* ---- Нууц үгтэй линк: Gist-д шифрлэгдсэн, нээхэд нууц үг асууна ---- */
   let lockId = null;
   function openLock(id) {
