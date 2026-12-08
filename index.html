@@ -189,6 +189,11 @@
     .ib.star { color: light-dark(#94a3b8, #64748b); font-size: 15px; } .ib.star.on { color: light-dark(#1565c0, #6ab0ff); } .ib.star:hover { color: light-dark(#1565c0, #6ab0ff); }
     #favBtn.on { background: linear-gradient(135deg, #1565c0, #0891b2); color: #fff; border-color: transparent; }
     .favgrp { border: 1.5px solid light-dark(#c6dbf3, #33507a); border-radius: 16px; padding: 6px 10px 10px; background: light-dark(#f5faff, rgba(255,255,255,.03)); margin-bottom: 14px; }
+    .top .hdr-l { display: flex !important; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; min-width: 0; align-self: center; }
+    .hpill { font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: light-dark(rgba(255,255,255,.8), rgba(255,255,255,.06)); border: 1px solid light-dark(#c6dbf3, #33507a); color: light-dark(#1f3550, #cfe0f5); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hpill.soon { background: linear-gradient(135deg, #1565c0, #0891b2); color: #fff; border-color: transparent; }
+    .w-slot .weather { max-width: 300px; }
+    @media (max-width: 900px) { .top .hdr-l { display: none !important; } }
     .rate { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: light-dark(rgba(255,255,255,.75), rgba(255,255,255,.05)); white-space: nowrap; }
     .rate i { font-style: normal; font-size: 11.5px; } .rate.up i { color: light-dark(#0b7a50, #7fe0b5); } .rate.dn i { color: light-dark(#c62828, #ff8a80); }
     .quote-wrap:hover .quote.run { animation-play-state: paused; }
@@ -492,7 +497,7 @@
 <header class="pad">
   <div class="wrap">
     <div class="top">
-      <div class="spacer"></div>
+      <div class="spacer hdr-l"><div class="hpill" id="holPill" hidden></div><div class="hpill" id="nextAl" hidden></div></div>
       <div class="hero-c">
         <div class="brand-l">
         <img class="hero-logo" src="https://nta.mn/assets/client/img/logo.png" alt="Татварын алба" referrerpolicy="no-referrer" onerror="this.remove()">
@@ -538,7 +543,7 @@
             <h4>⏰ Сэрүүлэг</h4>
             <button type="button" id="notifBtn" class="notif-btn" hidden>🔔 Компьютерийн мэдэгдэл асаах</button>
             <button type="button" id="soundTest" class="notif-btn">🔊 Дуу турших</button>
-            <div class="al-add"><input type="time" id="alTime" aria-label="Цаг"><input id="alLabel" maxlength="60" placeholder="Юуны тулд?" aria-label="Тайлбар"><button type="button" id="alAddBtn" class="primary" title="Сэрүүлэг нэмэх">+</button></div>
+            <div class="al-add"><input type="time" id="alTime" aria-label="Цаг"><input id="alLabel" maxlength="60" placeholder="Юунд зориулж?" aria-label="Тайлбар"><button type="button" id="alAddBtn" class="primary" title="Сэрүүлэг нэмэх">+</button></div>
             <ul id="alList" class="al-list"></ul>
             <div class="hint">Энэ хуудас (таб) нээлттэй байх үед дуугарч, мэдэгдэл гарна. Хуудсыг нээгээд нэг удаа дарахад дуу идэвхжинэ.</div>
           </section>
@@ -1054,8 +1059,9 @@
     out.boxes = (Array.isArray(L.boxes) ? L.boxes : []).filter(b => b && idOk(b.id) && b.id.startsWith('c_')).slice(0, 30)
       .map(b => ({ id: b.id, title: String(b.title || '').slice(0, 60), text: String(b.text || '').slice(0, 3000) }));
     // v2: цаг агаарын анхдагч байршил толгойноос → Тэмдэглэлийн дээр (нэг удаа шилжүүлнэ)
-    if (L.v !== 2 && out.zones.zH.includes('weather')) { out.zones.zH = out.zones.zH.filter(x => x !== 'weather'); out.zones.zR = ['weather', ...out.zones.zR.filter(x => x !== 'weather')]; }
-    out.v = 2;
+    // v3: цаг агаарыг толгойн баруун буланд буцаана (нэг удаа)
+    if ((+L.v || 1) < 3 && !out.zones.zH.includes('weather')) { ['zL', 'zC', 'zR'].forEach(z => { out.zones[z] = out.zones[z].filter(x => x !== 'weather'); }); out.zones.zH.push('weather'); }
+    out.v = 3;
     return out;
   }
   function linkify(t) {
@@ -1070,7 +1076,7 @@
     el._raw = c.text || '';
     return el;
   }
-  const LAY_DEF = { zL: ['tools', 'alarm'], zC: [], zR: ['weather', 'notes'], zH: [] };
+  const LAY_DEF = { zL: ['tools', 'alarm'], zC: [], zR: ['notes'], zH: ['weather'] };
   function applyLayout() {
     if (document.body.classList.contains('lay-edit')) return;
     const L = layout || {}, zones = { zL: $('#zL'), zC: $('#zC'), zR: $('#zR'), zH: $('#zH') };
@@ -1556,8 +1562,15 @@
     // 1) Ишлэл — тусдаа мөр
     // Gist-ийн quotes (админ засна) байвал түүнийг, үгүй бол анхдагч жагсаалт
     const QL = () => quotes && quotes.length ? quotes : APHORISMS;
-    let i = Math.floor(Math.random() * QL().length);
-    ticker($('#quote'), el => { const L = QL(); el.textContent = L[i % L.length]; i = (i + 1) % L.length; return true; });
+    // Холимог дараалал: бүх ишлэл нэг удаа гарсны дараа л дахин холиж эхэлнэ; жагсаалт өөрчлөгдвөл шинээр холино
+    let bag = [], bagSig = '', lastQ = '';
+    const nextQuote = () => {
+      const L = QL(), sig = L.length + '|' + L.join('\u0001').length;
+      if (sig !== bagSig) { bag = []; bagSig = sig; }
+      if (!bag.length) { bag = L.slice(); for (let k = bag.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [bag[k], bag[r]] = [bag[r], bag[k]]; } if (bag.length > 1 && bag[bag.length - 1] === lastQ) bag.unshift(bag.pop()); }
+      return (lastQ = bag.pop());
+    };
+    ticker($('#quote'), el => { el.textContent = nextQuote(); return true; });
     // 2) feed.json (GitHub Actions 30 мин тутам): ханш → тогтмол чипүүд, ТЕГ мэдээ + хугацаа → урсдаг мөр
     async function loadFeed() {
       try {
@@ -1595,7 +1608,26 @@
   $('#alTime').addEventListener('click', e => { try { e.target.showPicker(); } catch {} });
   let alarms = (() => { try { return JSON.parse(localStorage.getItem(AL_KEY) || '[]').filter(a => /^\d\d:\d\d$/.test(a.time)); } catch { return []; } })();
   let actx = null, ringTimer = null;
-  const saveAl = () => localStorage.setItem(AL_KEY, JSON.stringify(alarms));
+  const saveAl = () => { localStorage.setItem(AL_KEY, JSON.stringify(alarms)); setTimeout(updHdr, 0); };
+  /* ---- Толгойн зүүн тал: дараагийн баяр, дараагийн сэрүүлэг ---- */
+  // Тогтмол огноотой баярууд жил бүр давтагдана; хөдөлгөөнт (Цагаан сар, Бурхан багшийн, Чингис хааны өдөр) — онтой
+  const HOL_FIX = [['01-01', 'Шинэ жил'], ['03-08', 'Эмэгтэйчүүдийн баяр'], ['06-01', 'Эх үрсийн баяр'], ['07-11', 'Наадам'], ['11-26', 'Тусгаар тогтносон өдөр'], ['12-29', 'Тусгаар тогтнолоо сэргээсний баяр']];
+  const HOL_VAR = [['2027-02-07', 'Цагаан сар'], ['2027-05-20', 'Бурхан багшийн Их дүйцэн өдөр'], ['2027-11-29', 'Чингис хааны өдөр']];
+  function nextHoliday(now) {
+    const t0 = new Date(now); t0.setHours(0, 0, 0, 0); const y = t0.getFullYear(), L = [];
+    [y, y + 1].forEach(yy => HOL_FIX.forEach(([md, n]) => L.push([new Date(`${yy}-${md}T00:00:00`), n])));
+    HOL_VAR.forEach(([d, n]) => L.push([new Date(d + 'T00:00:00'), n]));
+    return L.filter(([d]) => d >= t0).sort((a, b) => a[0] - b[0]).map(([d, n]) => ({ n, days: Math.round((d - t0) / 864e5) }))[0];
+  }
+  function updHdr() {
+    const now = new Date(), h = nextHoliday(now), hp = $('#holPill');
+    if (h) { hp.textContent = h.days === 0 ? `🎉 Өнөөдөр: ${h.n}!` : h.days === 1 ? `🗓 Маргааш: ${h.n}` : `🗓 ${h.n} хүртэл ${h.days} хоног`; hp.classList.toggle('soon', h.days <= 3); hp.hidden = false; }
+    const cur = now.getHours() * 60 + now.getMinutes();
+    const nx = alarms.filter(a => a.on !== false && /^\d\d:\d\d$/.test(a.time)).map(a => { const [hh, mm] = a.time.split(':').map(Number); let m = hh * 60 + mm - cur; if (m <= 0) m += 1440; return { a, m }; }).sort((p, q) => p.m - q.m)[0];
+    const na = $('#nextAl');
+    if (nx) { na.textContent = `⏰ Дараагийн: ${nx.a.time}${nx.a.label ? ' ' + nx.a.label : ''}${nx.m <= 60 ? ` (${nx.m} мин)` : ''}`; na.classList.toggle('soon', nx.m <= 15); na.hidden = false; } else na.hidden = true;
+  }
+  setInterval(updHdr, 30 * 1000); setTimeout(updHdr, 0);
   const todayStr = () => new Date().toISOString().slice(0, 10);
   function renderAl() {
     alarms.sort((a, b) => a.time.localeCompare(b.time));
