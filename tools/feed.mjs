@@ -1,4 +1,4 @@
-// Монголбанкны ханш (USD, CNY, RUB) + Татварын ерөнхий газрын (mta.gov.mn) мэдээ, татварын календарь → feed.json
+// Монголбанкны ханш (USD, CNY, RUB) + Татварын ерөнхий газрын (mta.gov.mn) татварын календарь → feed.json
 // GitHub Actions дээр 30 мин тутам ажиллана. Түлхүүр/нууц үг шаардахгүй. Эх сурвалж түр унавал хуучин утга хэвээр үлдэнэ.
 import { writeFileSync, readFileSync } from 'node:fs';
 const UA = { 'User-Agent': 'Mozilla/5.0 (team-links feed bot)', Accept: 'application/json, text/plain, */*' };
@@ -15,7 +15,7 @@ async function get(url, opt = {}) {
   throw err;
 }
 let old = {}; try { old = JSON.parse(readFileSync('feed.json', 'utf8')); } catch {}
-const out = { src: { rates: 'mongolbank.mn', news: 'mta.gov.mn' } };
+const out = { src: { rates: 'mongolbank.mn', cal: 'mta.gov.mn' } };
 const ubDate = (d = new Date()) => new Date(d.getTime() + 8 * 3600e3).toISOString().slice(0, 10);
 const num = s => +String(s || '').replace(/,/g, '');
 
@@ -31,13 +31,6 @@ try {
   out.rates = { date: last.RATE_DATE, ...pick(last), prev: pick(prev) };
 } catch (e) { console.log('::warning::Монголбанк: ' + e.message); out.rates = old.rates; }
 
-// 2) ТЕГ-ын сүүлийн мэдээ
-try {
-  const j = await get('https://mta.gov.mn/api/article?type=ARTICLES&pageSize=8&deleted=false');
-  out.news = (j.data?.list || []).filter(x => x.id && x.title).slice(0, 8)
-    .map(x => ({ t: String(x.title).replace(/\s+/g, ' ').trim().slice(0, 180), d: String(x.date || x.createdDate || '').slice(0, 10), id: x.id }));
-} catch (e) { console.log('::warning::mta мэдээ: ' + e.message); out.news = old.news; }
-
 // 3) Татварын календарь (сайтад хуучин оных байдаг тул сар бүрийн хамгийн сүүлийн жилийнхийг жил бүр давтагдана гэж үзнэ)
 try {
   const j = await get('https://mta.gov.mn/api/article?pageSize=999&deleted=false&currentPage=1&type=EVENTS&subType=DISCUSSION');
@@ -49,7 +42,7 @@ try {
     .filter(x => { const k = x.t + x.e; if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => a.e.localeCompare(b.e));
 } catch (e) { console.log('::warning::mta календарь: ' + e.message); out.cal = old.cal; }
 
-if (!out.rates && !out.news && !out.cal) { console.log('::warning::Ямар ч эх сурвалж татагдсангүй'); process.exit(0); }
+if (!out.rates && !out.cal) { console.log('::warning::Ямар ч эх сурвалж татагдсангүй'); process.exit(0); }
 const strip = o => JSON.stringify({ ...o, fetched: undefined });
 if (strip(out) === strip(old)) { console.log('Өөрчлөлтгүй'); process.exit(0); }
 out.fetched = new Date().toISOString();

@@ -442,6 +442,38 @@
     }
     @media (max-width: 900px) { .layout { grid-template-columns: 1fr !important; } .side { max-height: none !important; position: static !important; } #mainWrap > .bar { position: static; } .side-r { margin-top: 18px; } }
     .side-list #missBtn { grid-column: 1 / -1; justify-content: center; background: light-dark(#e6f6ef, rgba(20,160,110,.15)); border-color: light-dark(#9fd9bf, rgba(20,160,110,.4)); color: light-dark(#0b7a50, #7fe0b5); font-weight: 600; }
+    /* ===== v30: тодруулга, хүрээ, өнгө ===== */
+    header { background: linear-gradient(115deg, light-dark(#dcecff, #10213a) 0%, light-dark(#e9f5ff, #132a3c) 45%, light-dark(#ddf5ec, #11302a) 100%) !important;
+      border-bottom: 2px solid light-dark(#a9cbef, #2b4c74) !important; box-shadow: 0 6px 20px light-dark(rgba(21, 101, 192, .12), rgba(0, 0, 0, .4)); }
+    .greet { font-size: clamp(24px, 2.9vw, 34px) !important; }
+    .today { font-size: 16px !important; } .clock { font-size: clamp(18px, 1.9vw, 23px) !important; }
+    .hero-c .brand-l .hero-logo { height: 96px !important; }
+    @media (max-width: 900px) { .hero-c .brand-l .hero-logo { height: 60px !important; } }
+    /* Голын үндсэн хэсэг: цайвар, тод дэвсгэр */
+    #mainWrap { background: light-dark(rgba(255, 255, 255, .82), rgba(255, 255, 255, .035)); border: 1px solid light-dark(#cfe0f3, #26394f);
+      border-radius: 20px; padding: 14px 16px 18px; box-shadow: 0 8px 28px light-dark(rgba(21, 101, 192, .08), rgba(0, 0, 0, .3)); }
+    /* Хайлт + ангиллын мөр */
+    #mainWrap > .bar { border: 2px solid light-dark(#9fc4ee, #34588a) !important; background: light-dark(#f2f8ff, #14243a) !important; box-shadow: 0 6px 18px light-dark(rgba(21, 101, 192, .14), rgba(0, 0, 0, .35)) !important; }
+    #mainWrap > .bar .search input { border: 1.5px solid light-dark(#b7d2f1, #3a5d8c) !important; background: light-dark(#fff, #0f1b2b) !important; }
+    #mainWrap > .bar .search input:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 3px var(--accent-soft); }
+    .chip { background: light-dark(#ffffff, #1a2b42) !important; border: 1.5px solid light-dark(#c6dbf3, #33507a) !important; color: light-dark(#1f3550, #cfe0f5) !important; font-weight: 600; }
+    .chip:hover { border-color: var(--accent) !important; }
+    .chip[aria-pressed="true"] { background: linear-gradient(135deg, #1565c0, #0891b2) !important; border-color: transparent !important; color: #fff !important; box-shadow: 0 3px 10px rgba(21, 101, 192, .3); }
+    /* Зүүн/баруун самбарын хайрцгууд: карт хэлбэр, өнгөт дээд хүрээ */
+    .side { background: light-dark(#eef5fd, #0f1824) !important; }
+    .side .box { background: var(--panel); border: 1px solid light-dark(#c9dcf3, #2a4060) !important; border-top: 4px solid var(--bc, #1565c0) !important;
+      border-radius: 14px; padding: 12px !important; box-shadow: 0 4px 14px light-dark(rgba(21, 101, 192, .10), rgba(0, 0, 0, .35)); }
+    .box[data-box="tools"] { --bc: #1565c0; } .box[data-box="alarm"] { --bc: #16a34a; } .box[data-box="notes"] { --bc: #0891b2; } .box[data-box="weather"] { --bc: #3b82f6; } .cbox { --bc: #0d9488; }
+    .side .weather { border-top-width: 4px !important; }
+    /* Үйлдэл, Сэрүүлэг — голлуулах */
+    .box[data-box="tools"], .box[data-box="alarm"] { text-align: center; }
+    .box[data-box="tools"] .side-title, .box[data-box="alarm"] h4 { text-align: center; }
+    .box[data-box="tools"] .side-list button { justify-content: center; } .box[data-box="tools"] .sub { justify-content: center; }
+    .box[data-box="alarm"] .notif-btn { justify-content: center; margin-inline: auto; }
+    .box[data-box="alarm"] .al-list li { text-align: left; }
+    #alTime { cursor: pointer; }
+    /* GitHub Gist / Үзэгч шошго зөвхөн нэвтэрсэн үед */
+    body:not(.signed) .box[data-box="tools"] .sub { display: none; }
   </style>
 </head>
 <body>
@@ -899,7 +931,7 @@
     $('#logoutBtn').hidden = !isAdmin; $('#layBtn').hidden = !isFull; if (!isFull && document.body.classList.contains('lay-edit')) layExit(false);
     const rb = $('#roleBadge');
     rb.textContent = isAdmin ? `${isFull ? 'Админ' : 'Гишүүн'} · ${who}` : 'Үзэгч'; rb.className = 'role-pill' + (isAdmin ? ' admin' : '');
-    const mb = $('#modeBadge'); mb.textContent = 'GitHub Gist'; mb.className = 'mode-pill';
+    const mb = $('#modeBadge'); mb.textContent = 'GitHub Gist'; mb.className = 'mode-pill'; document.body.classList.toggle('signed', !!isAdmin);
     $('#modeHint').textContent = isAdmin && !isFull
       ? 'Гишүүн: линк нэмэх, засах, чирж байршуулах боломжтой. Өөрчлөлт бүр Gist-д хадгалагдана.'
       : isAdmin
@@ -1407,7 +1439,6 @@
           const sd = new Date(`${c.s > c.e ? y - 1 : y}-${c.s}T00:00:00`), left = Math.round((e - today) / 864e5);
           if (left <= 10 && today >= new Date(sd - 3 * 864e5)) items.push({ t: `⏰ ${c.t} — ${c.e.replace('-', '/')} хүртэл (${left ? left + ' хоног үлдлээ' : 'өнөөдөр эцсийн өдөр'})`, u: 'https://mta.gov.mn/tax-calendar', w: 1 });
         });
-        (f.news || []).slice(0, 5).forEach(n => items.push({ t: `📰 ТЕГ: ${n.t}${n.d ? ' (' + n.d.slice(5).replace('-', '/') + ')' : ''}`, u: 'https://mta.gov.mn/news/detail/' + encodeURIComponent(n.id) }));
         newsItems = items; $('#newsWrap').hidden = !items.length;
       } catch {}
     }
@@ -1434,6 +1465,7 @@
 
   /* ---- Сэрүүлэг (хувийн, энэ хөтөч дээр) ---- */
   const AL_KEY = 'tl_alarms_v1', MEMO_KEY = 'tl_memo_v1';
+  $('#alTime').addEventListener('click', e => { try { e.target.showPicker(); } catch {} });
   let alarms = (() => { try { return JSON.parse(localStorage.getItem(AL_KEY) || '[]').filter(a => /^\d\d:\d\d$/.test(a.time)); } catch { return []; } })();
   let actx = null, ringTimer = null;
   const saveAl = () => localStorage.setItem(AL_KEY, JSON.stringify(alarms));
