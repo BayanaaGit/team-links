@@ -183,6 +183,8 @@
     .log-box ul { list-style: none; margin: 6px 0 0; padding: 0; max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
     .log-box li { font-size: 12.5px; padding: 5px 10px; border-bottom: 1px solid var(--line); } .log-box li:last-child { border-bottom: 0; }
     .log-box time { color: var(--mute); font-variant-numeric: tabular-nums; }
+    .lock-f .chk { display: flex; gap: 6px; align-items: center; font-weight: 600; cursor: pointer; } .lock-f input[type=password] { margin-top: 6px; }
+    .row a.main.locked .url { color: light-dark(#0b7a50, #7fe0b5); }
     .rate { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: light-dark(rgba(255,255,255,.75), rgba(255,255,255,.05)); white-space: nowrap; }
     .rate i { font-style: normal; font-size: 11.5px; } .rate.up i { color: light-dark(#0b7a50, #7fe0b5); } .rate.dn i { color: light-dark(#c62828, #ff8a80); }
     .quote-wrap:hover .quote.run { animation-play-state: paused; }
@@ -573,6 +575,9 @@
     <h3 id="edT">Линк нэмэх</h3>
     <p>Линкийн мэдээллийг оруулна уу.</p>
     <div class="f"><label for="fUrl">Вебсайтын URL *</label><input id="fUrl" required placeholder="https://..." inputmode="url"></div>
+    <div class="f lock-f"><label class="chk"><input type="checkbox" id="fLock"> 🔒 Нууц үгтэй линк (URL-ийг нууц үгээр шифрлэж хадгална)</label>
+      <input id="fLockPw" type="password" autocomplete="new-password" placeholder="Энэ линкийн нууц үг (4+ тэмдэгт)" hidden>
+      <div class="hint" id="fLockHint" hidden></div></div>
     <div class="two">
       <div class="f"><label for="fName">Нэр</label><input id="fName" placeholder="ж: TAIS"></div>
       <div class="f"><label for="fCat">Ангилал</label><select id="fCat"></select></div>
@@ -647,7 +652,7 @@
       <h4>Удирдлагын нууц үг</h4>
       <div class="hint" style="margin-bottom:8px">Хүн бүрт тусдаа нууц үг өгнө. Нууц үг бүр засах эрхийг нээх түлхүүр болно. Хүн гарвал түүний нууц үгийг устгана.</div>
       <div id="keyList"></div>
-      <div class="key-add"><input id="keyLabel" placeholder="Хэнд (ж: Дарга, Баг)" maxlength="40"><input id="keyPw" type="password" autocomplete="new-password" placeholder="Нууц үг (10+ тэмдэгт)">
+      <div class="key-add"><input id="keyLabel" placeholder="Хэнд (ж: Дарга, Баг)" maxlength="40"><input id="keyPw" type="password" autocomplete="new-password" placeholder="Нууц үг (8+ тэмдэгт)">
         <select id="keyRole"><option value="member">Гишүүн (зөвхөн линк)</option><option value="admin">Админ (бүх эрх)</option></select><button type="button" id="keyAddBtn">+ Нэмэх</button></div>
 
       <hr class="sep">
@@ -677,6 +682,17 @@
   <b>✏️ Байршил засах</b><span class="hint">Хайрцгийг толгойгоор нь чирнэ · баруун доод булангаас хэмжээг өөрчилнө · самбарын ирмэгийг чирж өргөнийг тохируулна</span>
   <button type="button" id="layAdd">+ Хайрцаг</button><button type="button" class="danger" id="layReset">Анхны байдал</button>
   <button type="button" id="layCancel">Болих</button><button type="button" class="primary" id="laySave">Хадгалах</button>
+</div>
+
+<div class="ov" id="lockOv" hidden>
+  <form class="dlg" id="lockF" autocomplete="off" style="width:min(400px,100%)">
+    <h3>🔒 <span id="lockName"></span></h3>
+    <p>Энэ линк нууц үгтэй. Нууц үгээ оруулна уу.</p>
+    <div class="f"><input id="lockPw" type="password" autocomplete="off" placeholder="Нууц үг" required></div>
+    <label class="hint"><input type="checkbox" id="lockRem" checked> Энэ таб хаагдах хүртэл дахин асуухгүй</label>
+    <div class="err" id="lockErr"></div>
+    <div class="dbar"><a class="btn primary grow" id="lockGo" target="_blank" rel="noopener noreferrer" hidden>➜ Нээх</a><button type="button" id="lockCancel">Болих</button><button type="submit" class="primary">Нээх</button></div>
+  </form>
 </div>
 
 <div class="ov" id="missOv" hidden>
@@ -806,7 +822,8 @@
       url: safeHttpUrl(l.url),
       note: String(l.note || '').slice(0, 160),
       logo: safeLogo(l.logo),
-      order: Number.isFinite(+l.order) ? +l.order : i
+      order: Number.isFinite(+l.order) ? +l.order : i,
+      ...(l.enc && /^[A-Za-z0-9+/=]{8,4000}$/.test(l.enc.salt) && /^[A-Za-z0-9+/=]{8,4000}$/.test(l.enc.iv) && /^[A-Za-z0-9+/=]{8,4000}$/.test(l.enc.ct) ? { enc: { salt: l.enc.salt, iv: l.enc.iv, ct: l.enc.ct } } : {})
     })).filter(l => l.url);
   }
   const B64 = /^[A-Za-z0-9+/=]{8,4000}$/;
@@ -1151,9 +1168,9 @@
           let host = ''; try { host = new URL(l.url).hostname; } catch {}
           return `<li class="row" data-id="${esc(l.id)}" ${isAdmin ? 'draggable="true"' : ''}>
             ${isAdmin ? '<button class="grip" title="Чирж байршуулах" aria-label="Чирэх">⋮⋮</button>' : '<span></span>'}
-            <a class="main" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${badge(l)}
-              <span class="txt"><span class="nm"><strong>${esc(l.name || host)}</strong>${l.note ? `<span class="tag">${esc(l.note)}</span>` : ''}</span>
-              <span class="url"><b>${esc(host)}</b>${esc(l.url.slice(l.url.indexOf(host) + host.length))}</span></span></a>
+            <a class="main${l.enc ? ' locked' : ''}" href="${l.enc ? '#' : esc(l.url)}" ${l.enc ? `data-lock="${esc(l.id)}"` : 'target="_blank" rel="noopener noreferrer"'}>${badge(l)}
+              <span class="txt"><span class="nm"><strong>${l.enc ? '🔒 ' : ''}${esc(l.name || host)}</strong>${l.note ? `<span class="tag">${esc(l.note)}</span>` : ''}</span>
+              <span class="url"><b>${esc(host)}</b>${l.enc ? ' · нууц үгтэй' : esc(l.url.slice(l.url.indexOf(host) + host.length))}</span></span></a>
             <span class="acts">${isAdmin ? `<button class="ib" data-edit="${esc(l.id)}" title="Засах" aria-label="Засах">✎</button>` : ''}</span>
           </li>`;
         }).join('')}</ul></section>`;
@@ -1232,6 +1249,10 @@
     $('#edT').textContent = l ? 'Линк засах' : 'Линк нэмэх';
     $('#fUrl').value = l?.url || ''; $('#fName').value = l?.name || ''; $('#fCat').value = l?.cat || (activeCat !== 'all' ? activeCat : cats[0][0]);
     $('#fNote').value = l?.note || '';
+    $('#fLock').checked = !!l?.enc; $('#fLockPw').value = '';
+    if (l?.enc) { $('#fUrl').value = ''; $('#fUrl').required = false; $('#fUrl').placeholder = 'Шифрлэгдсэн — солих бол шинэ URL оруулна'; }
+    else { $('#fUrl').required = true; $('#fUrl').placeholder = 'https://...'; }
+    updLockUI();
     if (l?.logo?.startsWith('data:')) { logoData = l.logo; $('#fLogoUrl').value = ''; } else $('#fLogoUrl').value = /google\.com\/s2\/favicons/.test(l?.logo || '') ? '' : (l?.logo || '');
     $('#edDel').hidden = !l; $('#edErr').textContent = ''; previewLogo();
     $('#edOv').hidden = false; $('#fUrl').focus();
@@ -1273,17 +1294,37 @@
     rd.onload = () => shrinkToData(rd.result, d => { logoData = d; previewLogo(); }, () => { $('#fLogoStatus').textContent = 'Энэ файлыг зураг болгож уншиж чадсангүй.'; });
     rd.readAsDataURL(f); e.target.value = '';
   });
-  $('#edF').addEventListener('submit', e => {
+  function updLockUI() {
+    const on = $('#fLock').checked, old = !!editing?.enc;
+    $('#fLockPw').hidden = !on; $('#fLockHint').hidden = !(on || old);
+    $('#fLockHint').textContent = on ? (old ? 'URL, нууц үгийг хоосон орхивол хуучнаараа үлдэнэ. Нууц үг солих бол URL-ийг ч дахин оруулна.' : 'Gist-д зөвхөн шифрлэгдсэн хаяг хадгалагдана. Нууц үгээ мартвал линкийг дахин оруулна.')
+      : 'Нууцлалыг болиулахын тулд URL-ийг дахин оруулна уу.';
+  }
+  $('#fLock').addEventListener('change', updLockUI);
+  $('#edF').addEventListener('submit', async e => {
     e.preventDefault();
     let raw = $('#fUrl').value.trim(); if (raw && !/^[a-z]+:/i.test(raw)) raw = 'https://' + raw;
-    const url = safeHttpUrl(raw);
+    const lock = $('#fLock').checked, lpw = $('#fLockPw').value, old = editing?.enc;
+    const keepLock = lock && old && !raw;
+    if (keepLock && lpw) { $('#edErr').textContent = 'Нууц үг солихын тулд URL-ийг дахин оруулна уу'; return; }
+    if (!lock && old && !raw) { $('#edErr').textContent = 'Нууцлалыг болиулахын тулд URL-ийг дахин оруулна уу'; return; }
+    const url = keepLock ? editing.url : safeHttpUrl(raw);
     if (!url) { $('#edErr').textContent = 'Зөвхөн http(s):// хаяг оруулна уу'; return; }
+    if (lock && !keepLock && lpw.length < 4) { $('#edErr').textContent = 'Линкийн нууц үг хамгийн багадаа 4 тэмдэгт'; return; }
+    const nid = editing?.id || uid();
+    let enc = keepLock ? old : null, saveUrl = url;
+    if (lock && !keepLock) {
+      $('#edErr').textContent = 'Шифрлэж байна…';
+      try { enc = await encryptToken(url, lpw); } catch { $('#edErr').textContent = 'Шифрлэж чадсангүй'; return; }
+      saveUrl = new URL(url).origin + '/#lock-' + nid; $('#edErr').textContent = '';
+    }
     const logoIn = $('#fLogoUrl').value.trim();
     if (logoIn && !logoData && !safeLogo(logoIn)) { $('#edErr').textContent = 'Логоны хаяг https:// байх ёстой'; return; }
-    const data = { url, name: $('#fName').value.trim().slice(0, 80), cat: $('#fCat').value, note: $('#fNote').value.trim().slice(0, 160), logo: logoData || safeLogo(logoIn) };
-    if (isDel(url)) { deleted = deleted.filter(u => u !== nurl(url)); undeleted.add(nurl(url)); }
-    if (editing) Object.assign(editing, data);
-    else links.push({ id: uid(), order: links.filter(l => l.cat === data.cat).length, ...data });
+    const data = { url: saveUrl, name: $('#fName').value.trim().slice(0, 80), cat: $('#fCat').value, note: $('#fNote').value.trim().slice(0, 160), logo: logoData || safeLogo(logoIn) };
+    if (isDel(saveUrl)) { deleted = deleted.filter(u => u !== nurl(saveUrl)); undeleted.add(nurl(saveUrl)); }
+    if (editing) { Object.assign(editing, data); if (enc) editing.enc = enc; else delete editing.enc; }
+    else links.push({ id: nid, order: links.filter(l => l.cat === data.cat).length, ...data, ...(enc ? { enc } : {}) });
+    if (enc) sessionStorage.removeItem('tl_unlk_' + nid);
     $('#edOv').hidden = true; save(editing ? 'Засагдлаа' : 'Нэмэгдлээ', data.name || data.url);
   });
   $('#edDel').addEventListener('click', () => {
@@ -1335,7 +1376,7 @@
   $('#keyAddBtn').addEventListener('click', async () => {
     const label = $('#keyLabel').value.trim().slice(0, 40), pw = $('#keyPw').value;
     if (!label) { $('#admErr').textContent = 'Хэнд зориулсныг бичнэ үү (ж: Дарга)'; return; }
-    if (pw.length < 10) { $('#admErr').textContent = 'Нууц үг хамгийн багадаа 10 тэмдэгт байна'; return; }
+    if (pw.length < 8) { $('#admErr').textContent = 'Нууц үг хамгийн багадаа 8 тэмдэгт байна'; return; }
     $('#admErr').textContent = 'Шифрлэж байна…';
     if (!isFull) return;
     keys.push({ id: uid(), label, role: $('#keyRole').value === 'member' ? 'member' : 'admin', ...(await encryptToken(token, pw)) });
@@ -1433,10 +1474,35 @@
   $('#syncBtn').addEventListener('click', () => pull());
   $('#q').addEventListener('input', e => { q = e.target.value; render(); });
   $('#chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { activeCat = b.dataset.cat; render(); } });
-  $('#list').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) openEd(links.find(l => l.id === b.dataset.edit)); });
+  $('#list').addEventListener('click', e => {
+    const lk = e.target.closest('a[data-lock]'); if (lk) { e.preventDefault(); openLock(lk.dataset.lock); return; }
+    const b = e.target.closest('[data-edit]'); if (b) openEd(links.find(l => l.id === b.dataset.edit));
+  });
+  /* ---- Нууц үгтэй линк: Gist-д шифрлэгдсэн, нээхэд нууц үг асууна ---- */
+  let lockId = null;
+  function openLock(id) {
+    const l = links.find(x => x.id === id); if (!l?.enc) return;
+    const mem = sessionStorage.getItem('tl_unlk_' + id);
+    if (mem && safeHttpUrl(mem)) { const w = window.open(mem, '_blank'); if (w) { try { w.opener = null; } catch {} return; } }
+    lockId = id; $('#lockName').textContent = l.name || 'Линк'; $('#lockPw').value = ''; $('#lockErr').textContent = ''; $('#lockGo').hidden = true;
+    $('#lockOv').hidden = false; setTimeout(() => $('#lockPw').focus(), 30);
+  }
+  $('#lockF').addEventListener('submit', async e => {
+    e.preventDefault(); const l = links.find(x => x.id === lockId); if (!l?.enc) return;
+    $('#lockErr').textContent = 'Шалгаж байна…';
+    try {
+      const key = await deriveKey($('#lockPw').value, fromB64(l.enc.salt));
+      const url = safeHttpUrl(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(l.enc.iv) }, key, fromB64(l.enc.ct))));
+      if (!url) throw 0;
+      if ($('#lockRem').checked) sessionStorage.setItem('tl_unlk_' + l.id, url);
+      $('#lockErr').textContent = ''; $('#lockGo').href = url; $('#lockGo').hidden = false;
+      const w = window.open(url, '_blank'); if (w) { try { w.opener = null; } catch {} $('#lockOv').hidden = true; } // хаагдсан бол «➜ Нээх» товч үлдэнэ
+    } catch { $('#lockErr').textContent = 'Нууц үг буруу байна'; $('#lockPw').select(); }
+  });
+  $('#lockCancel').addEventListener('click', () => $('#lockOv').hidden = true);
   document.addEventListener('keydown', e => {
     if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); }
-    if (e.key === 'Escape') { ['#edOv', '#admOv'].forEach(s => $(s).hidden = true); if (!$('#ringOv').hidden) stopRing(); }
+    if (e.key === 'Escape') { ['#edOv', '#admOv', '#lockOv', '#missOv'].forEach(s => $(s).hidden = true); if (!$('#ringOv').hidden) stopRing(); }
   });
 
   /* ---- Мэндчилгээ, солигддог ишлэл ---- */
