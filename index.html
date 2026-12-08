@@ -559,6 +559,13 @@
     .rates-box .rates-more { margin-top: 0; white-space: nowrap; }
     /* Хоёр самбарын урт тэнцүү: сүүлчийн хайрцаг доод хүртэл сунана */
     @media (min-width: 901px) { #zL, #zR { display: flex !important; flex-direction: column; } #zL > .box, #zR > .box { flex-shrink: 0; } #zL > .box:last-child, #zR > .box:last-child { flex-grow: 1; } }
+    /* ===== v41 Сэрүүлэг нарийн, «Юунд зориулж?» дээр; картын хүрээ тод; лого тод ===== */
+    #zL > .box, #zR > .box { align-content: start; }
+    .al-btns { display: flex; gap: 4px; } .al-btns .notif-btn { flex: 1; width: auto; min-height: 26px !important; height: 26px; padding: 2px 6px !important; margin: 0 !important; white-space: nowrap; }
+    .al-add:not(.td-add) #alLabel { grid-row: 1 !important; } .al-add:not(.td-add) #alTime, .al-add:not(.td-add) #alAddBtn { grid-row: 2 !important; }
+    #list .row { box-shadow: 0 0 0 1.5px light-dark(#a9c6ea, #3a5a85), 0 1px 4px rgba(20, 60, 120, .08) !important; }
+    #list .row:hover { box-shadow: 0 0 0 1.5px light-dark(#5b9be0, #6aa5e8), 0 4px 12px rgba(20, 60, 120, .14) !important; }
+    header .hero-logo { border-radius: 50% !important; padding: 2px !important; background: #fff !important; box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 0 18px rgba(170, 210, 255, .7), 0 4px 12px rgba(0,0,0,.35) !important; filter: contrast(1.12) saturate(1.2); }
   </style>
 <script>try { const t = localStorage.getItem('tl_theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
@@ -620,8 +627,8 @@
           </section>
           <section class="widget box" data-box="alarm" aria-label="Сэрүүлэг">
             <h4>⏰ Сэрүүлэг</h4>
-            <button type="button" id="notifBtn" class="notif-btn" hidden>🔔 Компьютерийн мэдэгдэл асаах</button>
-            <button type="button" id="soundTest" class="notif-btn">🔊 Дуу турших</button>
+            <div class="al-btns"><button type="button" id="notifBtn" class="notif-btn" hidden title="Компьютерийн мэдэгдэл асаах">🔔 Мэдэгдэл</button>
+            <button type="button" id="soundTest" class="notif-btn" title="Дуу турших">🔊 Дуу турших</button></div>
             <div class="al-add"><input type="time" id="alTime" aria-label="Цаг"><input id="alLabel" maxlength="60" placeholder="Юунд зориулж?" aria-label="Тайлбар"><button type="button" id="alAddBtn" class="primary" title="Сэрүүлэг нэмэх">+</button></div>
             <ul id="alList" class="al-list"></ul>
             <div class="hint">Энэ хуудас (таб) нээлттэй байх үед дуугарч, мэдэгдэл гарна. Хуудсыг нээгээд нэг удаа дарахад дуу идэвхжинэ.</div>
@@ -1836,7 +1843,7 @@
   function updNotifBtn() {
     const b = $('#notifBtn'); if (!('Notification' in window)) { b.hidden = true; return; }
     const p = Notification.permission; b.hidden = p === 'granted';
-    b.textContent = p === 'denied' ? '🔕 Мэдэгдэл хаалттай (хөтчийн тохиргооноос зөвшөөрнө)' : '🔔 Компьютерийн мэдэгдэл асаах';
+    b.textContent = p === 'denied' ? '🔕 Хаалттай' : '🔔 Мэдэгдэл'; b.title = p === 'denied' ? 'Мэдэгдэл хаалттай — хөтчийн тохиргооноос зөвшөөрнө' : 'Компьютерийн мэдэгдэл асаах';
   }
   $('#notifBtn').addEventListener('click', () => { unlockAudio(); if (Notification.permission === 'default') Notification.requestPermission().then(p => { updNotifBtn(); if (p === 'granted') new Notification('✅ Мэдэгдэл ажиллаж байна', { body: 'Сэрүүлэг, сануулга энд гарч ирнэ.' }); }); });
   updNotifBtn();
