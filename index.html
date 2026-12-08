@@ -1664,8 +1664,11 @@
     // 2) feed.json (GitHub Actions 30 мин тутам): ханш → тогтмол чипүүд, ТЕГ мэдээ + хугацаа → урсдаг мөр
     async function loadFeed() {
       try {
-        const r = await fetch('feed.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
-        const f = await r.json(), fmt = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        let f = null;
+        try { const r = await fetch('feed.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { f = await r.json(); if (f?.rates?.USD) localStorage.setItem('tl_feed', JSON.stringify(f)); } } catch {}
+        if (!f?.rates?.USD) { setTimeout(loadFeed, 60e3); try { f = JSON.parse(localStorage.getItem('tl_feed') || 'null'); } catch {} } /* v34: татаж чадаагүй бол сүүлийн ханшийг харуулж, 1 мин дараа дахин оролдоно */
+        if (!f) return;
+        const fmt = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         const ra = f.rates;
         if (ra && ra.USD) {
           const chip = (code, nm, v, p) => {
