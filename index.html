@@ -541,8 +541,13 @@
     #list .gh h2 { color: var(--gc) !important; font-size: 19px !important; letter-spacing: .01em; text-transform: none; }
     #list .gh .dot { background: var(--gc) !important; }
     #list .gh .cnt { background: color-mix(in srgb, var(--gc) 12%, transparent) !important; color: var(--gc) !important; font-weight: 700; }
-    @media (prefers-color-scheme: dark) { #list .gh h2, #list .gh .cnt { color: color-mix(in srgb, var(--gc) 55%, #fff) !important; } }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #list .gh h2, :root:not([data-theme="light"]) #list .gh .cnt { color: color-mix(in srgb, var(--gc) 55%, #fff) !important; } }
+    /* ===== v38 🌙 Харанхуй горим (товчоор) ===== */
+    :root[data-theme="dark"] { color-scheme: dark; } :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] #list .gh h2, :root[data-theme="dark"] #list .gh .cnt { color: color-mix(in srgb, var(--gc) 55%, #fff) !important; }
+    :root[data-theme="dark"] header { background: linear-gradient(180deg, #13295f 0%, #0f2150 55%, #0b1a40 100%) !important; }
   </style>
+<script>try { const t = localStorage.getItem('tl_theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body>
 <div class="snow" id="snow" aria-hidden="true"></div>
@@ -585,6 +590,7 @@
             <button id="syncBtn" title="Линкийн жагсаалтыг дахин татах">↻ <span class="lbl">Шинэчлэх</span></button>
             <button id="favBtn" title="Зөвхөн дуртай линкүүдийг харуулах / бүгдийг харуулах" aria-pressed="false">⭐ <span class="lbl">Дуртай</span></button>
             <button id="restBtn" class="rest-btn" title="Нүд амраах 20-20-20, жижиг тоглоом, онигоо">☕ <span class="lbl">Амрах</span></button>
+            <button id="themeBtn" title="Харанхуй / цайвар горим солих">🌙 <span class="lbl">Харанхуй</span></button>
             <button id="addBtn" class="primary">+ <span>Линк нэмэх</span></button>
             <button id="missBtn" class="miss-btn" hidden title="Дутуу болон устгагдсан линкүүд — нэг нэгээр эсвэл бүгдийг сэргээх">+ <span class="lbl">Дутуу линк нэмэх</span> <b id="missN"></b></button>
             <button id="layBtn" title="Хайрцгуудыг чирж байрлуулах, хэмжээг өөрчлөх (зөвхөн админ)" hidden>✏️ <span class="lbl">Байршил засах</span></button>
@@ -2030,6 +2036,11 @@
   }
   function openRest(t) { $('#restOv').hidden = false; restTab(t || 'eye'); }
   $('#restBtn').addEventListener('click', () => openRest());
+  /* 🌙 Харанхуй горим: tl_theme = dark | light (анх OS-ийн тохиргоог дагана) */
+  const isDarkNow = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const updTheme = () => { const d = isDarkNow(); $('#themeBtn').innerHTML = d ? '☀️ <span class="lbl">Цайвар</span>' : '🌙 <span class="lbl">Харанхуй</span>'; $('#themeBtn').setAttribute('aria-pressed', d); };
+  $('#themeBtn').addEventListener('click', () => { const t = isDarkNow() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('tl_theme', t); updTheme(); });
+  updTheme();
   $('#restClose').addEventListener('click', () => { $('#restOv').hidden = true; stopEye(); });
   document.querySelectorAll('#restOv [data-rt]').forEach(b => b.addEventListener('click', () => restTab(b.dataset.rt)));
   /* 20-20-20 */
