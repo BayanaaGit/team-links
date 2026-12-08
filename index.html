@@ -569,6 +569,12 @@
     /* ===== v42 🚪 Хуудасны нийтлэг нууц үг ===== */
     .gate-ov { z-index: 200; background: rgba(10, 25, 60, .82); backdrop-filter: blur(14px); }
     body.gated > *:not(.ov) { filter: blur(6px); }
+    /* ===== v43 Толгой нарийн (~108px) ===== */
+    header .top { padding: 6px 0 !important; row-gap: 4px !important; }
+    .hero-c { gap: 14px !important; } .hero-c .brand-l .hero-logo { height: 62px !important; width: 62px !important; }
+    header .greet { font-size: clamp(20px, 2.1vw, 26px) !important; line-height: 1.15 !important; } header .today { font-size: 13.5px !important; }
+    header .quote-row { margin: 0 !important; } header .quote { font-size: 13px !important; }
+    @media (max-width: 900px) { .hero-c .brand-l .hero-logo { height: 48px !important; width: 48px !important; } }
   </style>
 <script>try { const t = localStorage.getItem('tl_theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
