@@ -193,6 +193,9 @@
     #hdrSnow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
     header > .wrap { position: relative; z-index: 1; }
     @media (prefers-reduced-motion: reduce) { #hdrSnow { display: none; } }
+    .clock-box { --bc: #0891b2; text-align: center; }
+    .clock-box .clock { font: 800 clamp(26px, 2.4vw, 34px)/1.1 ui-monospace, SFMono-Regular, Menlo, monospace !important; letter-spacing: .04em;
+      background: linear-gradient(90deg, #1565c0, #0891b2, #16a34a); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 4px 0; }
     .rate { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: light-dark(rgba(255,255,255,.75), rgba(255,255,255,.05)); white-space: nowrap; }
     .rate i { font-style: normal; font-size: 11.5px; } .rate.up i { color: light-dark(#0b7a50, #7fe0b5); } .rate.dn i { color: light-dark(#c62828, #ff8a80); }
     .quote-wrap:hover .quote.run { animation-play-state: paused; }
@@ -521,7 +524,7 @@
         </div>
         <div class="hero-main">
         <div class="greet" id="greet">Өдрийн мэнд!</div>
-        <div class="today"><span id="today"></span><span class="clock" id="clock" aria-label="Цаг"></span></div>
+        <div class="today"><span id="today"></span></div>
         </div>
       </div>
       <div class="rates-row" id="ratesRow" hidden></div>
@@ -539,6 +542,7 @@
 <main class="pad">
  <div class="wrap layout">
         <aside class="side zone" id="zL" aria-label="Зүүн самбар"><i class="rz" data-rz="sl" title="Чирж өргөн/нарийн болгох"></i>
+          <section class="widget box clock-box" data-box="clock" aria-label="Цаг"><div class="clock" id="clock"></div></section>
           <section class="widget box" data-box="tools" aria-label="Үйлдлүүд">
           <div class="side-title">Үйлдэл</div>
           <div class="tools side-list" id="appTools">
@@ -1093,7 +1097,7 @@
     el._raw = c.text || '';
     return el;
   }
-  const LAY_DEF = { zL: ['tools', 'alarm'], zC: [], zR: ['weather', 'notes'], zH: [] };
+  const LAY_DEF = { zL: ['clock', 'tools', 'alarm'], zC: [], zR: ['weather', 'notes'], zH: [] };
   function applyLayout() {
     if (document.body.classList.contains('lay-edit')) return;
     const L = layout || {}, zones = { zL: $('#zL'), zC: $('#zC'), zR: $('#zR'), zH: $('#zH') };
@@ -1103,7 +1107,12 @@
     (L.boxes || []).forEach(c => { byId[c.id] = mkCBox(c); });
     const placed = new Set();
     Object.keys(zones).forEach(z => (L.zones?.[z] || []).forEach(id => { if (byId[id] && !placed.has(id)) { zones[z].append(byId[id]); placed.add(id); } }));
-    Object.entries(LAY_DEF).forEach(([z, ids]) => ids.forEach(id => { if (!placed.has(id) && byId[id]) { zones[z].append(byId[id]); placed.add(id); } }));
+    // Шинэ (хадгалсан байршилд байхгүй) хайрцгийг анхдагч дараалал дахь дараагийнхаа өмнө оруулна
+    Object.entries(LAY_DEF).forEach(([z, ids]) => ids.forEach((id, k) => {
+      if (placed.has(id) || !byId[id]) return;
+      const nxt = ids.slice(k + 1).map(x => byId[x]).find(el => el && placed.has(el.dataset.box) && el.parentElement === zones[z]);
+      nxt ? zones[z].insertBefore(byId[id], nxt) : zones[z].append(byId[id]); placed.add(id);
+    }));
     Object.keys(byId).forEach(id => { if (!placed.has(id)) zones.zC.append(byId[id]); });
     Object.entries(byId).forEach(([id, el]) => { const s = L.size?.[id]; el.style.width = s?.w ? s.w + 'px' : ''; el.style.height = s?.h ? s.h + 'px' : ''; });
     const st = document.documentElement.style;
@@ -1127,7 +1136,7 @@
   function boxHead(b) {
     if (b.querySelector(':scope > .box-h')) return;
     const h = document.createElement('div'); h.className = 'box-h';
-    const nm = b.classList.contains('cbox') ? 'Хайрцаг' : { tools: 'Үйлдэл', alarm: 'Сэрүүлэг', notes: 'Тэмдэглэл', weather: 'Цаг агаар' }[b.dataset.box] || b.dataset.box;
+    const nm = b.classList.contains('cbox') ? 'Хайрцаг' : { clock: 'Цаг', tools: 'Үйлдэл', alarm: 'Сэрүүлэг', notes: 'Тэмдэглэл', weather: 'Цаг агаар' }[b.dataset.box] || b.dataset.box;
     h.innerHTML = `⠿ <span>${esc(nm)}</span>${b.classList.contains('cbox') ? '<button type="button" class="danger" data-x>✕</button>' : ''}<button type="button" data-sz title="Хэмжээг анхных болгох">↺</button>`;
     h.draggable = true; b.prepend(h);
   }
