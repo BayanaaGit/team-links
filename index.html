@@ -231,9 +231,9 @@
     .hint { font-size: 12px; color: var(--mute); }
     /* ---- Байршил (хайрцаг чирэх, хэмжээ) ---- */
     @media (min-width: 901px) {
-      .side:not(.side-r) { width: var(--sl, 224px) !important; }
+      .side:not(.side-r) { width: var(--sl, 264px) !important; }
       .side.side-r { width: var(--sr, 264px) !important; }
-      main.pad { padding-left: calc(var(--sl, 224px) + 20px) !important; padding-right: calc(var(--sr, 264px) + 36px) !important; }
+      main.pad { padding-left: calc(var(--sl, 264px) + 20px) !important; padding-right: calc(var(--sr, 264px) + 36px) !important; }
       body.no-r main.pad { padding-right: 20px !important; } body.no-r .side-r { display: none !important; }
     }
     .zone-c { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
@@ -546,6 +546,19 @@
     :root[data-theme="dark"] { color-scheme: dark; } :root[data-theme="light"] { color-scheme: light; }
     :root[data-theme="dark"] #list .gh h2, :root[data-theme="dark"] #list .gh .cnt { color: color-mix(in srgb, var(--gc) 55%, #fff) !important; }
     :root[data-theme="dark"] header { background: linear-gradient(180deg, #13295f 0%, #0f2150 55%, #0b1a40 100%) !important; }
+    /* ===== v40 Ханш баруун самбарт (цаг агаарын доор); самбарууд тэнцүү ===== */
+    .box[data-box="rates"] { --bc: #1565c0; }
+    .rates-box h4 { margin: 0 0 6px; } .rates-box h4 small { color: var(--mute); font-weight: 500; }
+    .rates-box .rates-row { display: grid; gap: 4px; }
+    .rates-box .rate { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto 46px; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 9px; background: light-dark(#f1f6ff, #16263d); font-size: 13px; }
+    .rates-box .rc { font-weight: 800; color: light-dark(#1565c0, #8cc4ff); } .rates-box .rn { color: var(--mute); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rates-box .rv { font-variant-numeric: tabular-nums; } .rates-box .rate i { font-style: normal; font-size: 11.5px; color: var(--mute); min-width: 44px; text-align: right; }
+    .rates-box .rate.up i { color: #15803d; font-weight: 700; } .rates-box .rate.dn i { color: #dc2626; font-weight: 700; }
+    .rates-box .rates-more { display: block; margin-top: 6px; font-size: 12px; text-align: right; color: light-dark(#1565c0, #8cc4ff); text-decoration: none; } .rates-box .rates-more:hover { text-decoration: underline; }
+    .rates-box .rate-retry { margin-top: 4px; }
+    .rates-box .rates-more { margin-top: 0; white-space: nowrap; }
+    /* Хоёр самбарын урт тэнцүү: сүүлчийн хайрцаг доод хүртэл сунана */
+    @media (min-width: 901px) { #zL, #zR { display: flex !important; flex-direction: column; } #zL > .box, #zR > .box { flex-shrink: 0; } #zL > .box:last-child, #zR > .box:last-child { flex-grow: 1; } }
   </style>
 <script>try { const t = localStorage.getItem('tl_theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
@@ -566,13 +579,17 @@
         <div class="today"><span id="today"></span></div>
         </div>
       </div>
-      <div class="rates-row" id="ratesRow" hidden></div>
       <div class="quote-wrap quote-row aph-row"><div class="quote" id="quote">Ажлын өндөр амжилт хүсье</div></div>
       <div class="w-slot zone" id="zH">
         <a class="weather box" data-box="weather" id="weather" href="https://weather.gov.mn/" target="_blank" rel="noopener noreferrer" title="Дэлгэрэнгүй: weather.gov.mn" hidden>
           <span class="w-ico" id="wIco">⛅</span>
           <div><div class="w-t"><b id="wTemp">--°</b></div><div class="w-d" id="wDesc">Улаанбаатар</div><div class="w-d" id="wRange"></div></div>
         </a>
+        <section class="widget box rates-box" data-box="rates" aria-label="Ханш">
+          <h4>💱 Ханш <small id="ratesDate"></small></h4>
+          <div class="rates-row" id="ratesRow"><span class="hint">Ачаалж байна…</span></div>
+          <a class="rates-more" href="https://www.mongolbank.mn/mn/currency-rates" target="_blank" rel="noopener noreferrer">Бусад валют → mongolbank.mn</a>
+        </section>
       </div>
     </div>
   </div>
@@ -1185,7 +1202,9 @@
     // v2: цаг агаарын анхдагч байршил толгойноос → Тэмдэглэлийн дээр (нэг удаа шилжүүлнэ)
     // v4: цаг агаар баруун самбарт, Тэмдэглэлийн дээр (толгойд байвал нэг удаа шилжүүлнэ)
     if ((+L.v || 1) < 4 && out.zones.zH.includes('weather')) { out.zones.zH = out.zones.zH.filter(x => x !== 'weather'); out.zones.zR = ['weather', ...out.zones.zR.filter(x => x !== 'weather')]; }
-    out.v = 4;
+    // v5: зүүн/баруун самбарын өргөнийг тэнцүүлнэ (нэг удаа)
+    if ((+L.v || 1) < 5 && out.sl && out.sr) out.sl = out.sr = Math.round((out.sl + out.sr) / 2);
+    out.v = 5;
     return out;
   }
   function linkify(t) {
@@ -1200,7 +1219,7 @@
     el._raw = c.text || '';
     return el;
   }
-  const LAY_DEF = { zL: ['clock', 'tools', 'alarm'], zC: [], zR: ['weather', 'notes'], zH: [] };
+  const LAY_DEF = { zL: ['clock', 'tools', 'alarm'], zC: [], zR: ['weather', 'rates', 'notes'], zH: [] };
   function applyLayout() {
     if (document.body.classList.contains('lay-edit')) return;
     const L = layout || {}, zones = { zL: $('#zL'), zC: $('#zC'), zR: $('#zR'), zH: $('#zH') };
@@ -1718,19 +1737,18 @@
         try { f = await repoJson('feed.json'); if (f?.rates?.USD) localStorage.setItem('tl_feed', JSON.stringify(f)); else why = 'feed.json-д ханш алга'; } catch (e) { why = String(e && e.message || e); window.__feedTried = e.tried || []; }
         if (!f?.rates?.USD) { setTimeout(loadFeed, 60e3); try { f = JSON.parse(localStorage.getItem('tl_feed') || 'null'); } catch {} } /* v34: татаж чадаагүй бол сүүлийн ханшийг харуулж, 1 мин дараа дахин оролдоно */
         if (!f?.rates?.USD) { /* v36b: ханш татагдаагүй бол шалтгааныг харуулна */
-          $('#ratesRow').innerHTML = `<span class="rate-src" title="${esc((window.__feedTried || []).join('\n'))}">💱 Ханш татагдсангүй (${esc(why || 'тодорхойгүй')}${location.protocol === 'file:' ? ' — файлаар биш, сайтын хаягаар нээнэ үү' : ''})</span> <button type="button" class="rate rate-retry">↻ Дахин</button>`;
-          $('#ratesRow').hidden = false; $('#ratesRow .rate-retry').onclick = loadFeed; return;
+          $('#ratesRow').innerHTML = `<span class="hint" title="${esc((window.__feedTried || []).join('\n'))}">💱 Ханш татагдсангүй (${esc(why || 'тодорхойгүй')}${location.protocol === 'file:' ? ' — файлаар биш, сайтын хаягаар нээнэ үү' : ''})</span> <button type="button" class="rate-retry">↻ Дахин</button>`;
+          $('#ratesRow .rate-retry').onclick = loadFeed; return;
         }
         const fmt = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         const ra = f.rates; console.info('[feed] ханш', ra.date, ra.USD);
         if (ra && ra.USD) {
           const chip = (code, nm, v, p) => {
             const d = p ? v - p : 0, cls = d > 0 ? 'up' : d < 0 ? 'dn' : '';
-            return `<span class="rate ${cls}" title="Өмнөх: ${p ? fmt(p) + '₮' : '—'}"><b>1 ${code}</b> (${nm}) = <b>${fmt(v)}₮</b>${d ? ` <i>${d > 0 ? '▲' : '▼'}${fmt(Math.abs(d))}</i>` : ''}</span>`;
+            return `<div class="rate ${cls}" title="Өмнөх: ${p ? fmt(p) + '₮' : '—'}"><span class="rc">${code}</span><span class="rn">${nm}</span><b class="rv">${fmt(v)}₮</b><i>${d ? (d > 0 ? '▲' : '▼') + fmt(Math.abs(d)) : '—'}</i></div>`;
           };
-          $('#ratesRow').innerHTML = `<a class="rate-src" href="https://www.mongolbank.mn/mn/currency-rates" target="_blank" rel="noopener noreferrer">💱 Монголбанкны ${esc(ra.date.slice(5).replace('-', '/'))}-ны ханшаар:</a>`
-            + chip('USD', 'ам.доллар', ra.USD, ra.prev?.USD) + chip('CNY', 'юань', ra.CNY, ra.prev?.CNY) + chip('RUB', 'рубль', ra.RUB, ra.prev?.RUB);
-          $('#ratesRow').hidden = false;
+          $('#ratesDate').textContent = '· ' + ra.date.slice(5).replace('-', '/');
+          $('#ratesRow').innerHTML = chip('USD', 'доллар', ra.USD, ra.prev?.USD) + chip('CNY', 'юань', ra.CNY, ra.prev?.CNY) + chip('RUB', 'рубль', ra.RUB, ra.prev?.RUB);
         }
       } catch {}
     }
