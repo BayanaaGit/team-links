@@ -1307,13 +1307,16 @@
   $('#pullGistBtn').addEventListener('click', () => pull());
   $('#expJsonBtn').addEventListener('click', () => { $('#jsonBox').value = JSON.stringify({ cats, links }, null, 2); $('#jsonBox').select(); });
   $('#impJsonBtn').addEventListener('click', () => { if (!isFull) return;
+    if (!confirm(`Одоогийн жагсаалт (${links.length} линк) импортын JSON-оор солигдоно. Итгэлтэй байна уу?`)) return;
     try {
       const d = JSON.parse($('#jsonBox').value); const bc = cats, bl = links; applyData(d, true);
       if (!links.length) { cats = bc; links = bl; throw new Error('Хоосон'); }
       $('#admOv').hidden = true; save('Импортлогдлоо');
     } catch (e) { $('#admErr').textContent = 'JSON алдаа: ' + e.message; }
   });
-  $('#resetDefBtn').addEventListener('click', () => { if (!isFull) return; applyData(defaults(), true); $('#admOv').hidden = true; save('Анхдагч жагсаалт сэргээгдлээ'); });
+  $('#resetDefBtn').addEventListener('click', () => { if (!isFull) return;
+    if (!confirm(`Одоогийн жагсаалт (${links.length} линк) анхдагч жагсаалтаар бүрэн солигдоно. Итгэлтэй байна уу?`)) return;
+    applyData(defaults(), true); $('#admOv').hidden = true; save('Анхдагч жагсаалт сэргээгдлээ'); });
   $('#mergeDefBtn').addEventListener('click', openMiss);
   $('#admClose').addEventListener('click', () => $('#admOv').hidden = true);
   $('#admClose2').addEventListener('click', () => { pendingAdd = false; $('#admOv').hidden = true; });
