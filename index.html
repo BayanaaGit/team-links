@@ -566,6 +566,9 @@
     #list .row { box-shadow: 0 0 0 1.5px light-dark(#a9c6ea, #3a5a85), 0 1px 4px rgba(20, 60, 120, .08) !important; }
     #list .row:hover { box-shadow: 0 0 0 1.5px light-dark(#5b9be0, #6aa5e8), 0 4px 12px rgba(20, 60, 120, .14) !important; }
     header .hero-logo { border-radius: 50% !important; padding: 2px !important; background: #fff !important; box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 0 18px rgba(170, 210, 255, .7), 0 4px 12px rgba(0,0,0,.35) !important; filter: contrast(1.12) saturate(1.2); }
+    /* ===== v42 🚪 Хуудасны нийтлэг нууц үг ===== */
+    .gate-ov { z-index: 200; background: rgba(10, 25, 60, .82); backdrop-filter: blur(14px); }
+    body.gated > *:not(.ov) { filter: blur(6px); }
   </style>
 <script>try { const t = localStorage.getItem('tl_theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
@@ -742,6 +745,11 @@
         <textarea id="jokeBox" spellcheck="false" style="min-height:120px"></textarea>
         <div class="dbar" style="margin-top:6px"><span class="hint grow" id="jokeN"></span><button type="button" id="jokeDefBtn">Анхдагч руу буцаах</button><button type="button" class="primary" id="jokeSaveBtn">Онигоо хадгалах</button></div>
         <hr class="sep">
+        <h4>🚪 Хуудасны нийтлэг нууц үг</h4>
+        <div class="hint" style="margin-bottom:6px">Хуудсыг нээхэд энэ богино нууц үгийг асууна (3+ тэмдэгт). Энгийн хаалга л юм: линкүүд олон нийтийн Gist-д байгаа тул жинхэнэ хамгаалалт биш.</div>
+        <div class="dbar"><input id="gatePw" type="text" autocomplete="off" maxlength="40" placeholder="Шинэ нууц үг" class="grow"><button type="button" class="primary" id="gateSetBtn">Тохируулах</button><button type="button" id="gateOffBtn">Унтраах</button></div>
+        <div class="hint" id="gateState" style="margin-top:4px"></div>
+        <hr class="sep">
       <h4>Ангилал (цэс)</h4>
       <div class="hint" style="margin-bottom:8px">Дарааллыг үндсэн хуудсан дээр ангиллын гарчиг эсвэл дээд талын чипийг чирж солино.</div>
       <div id="catBox">
@@ -784,6 +792,16 @@
   <b>✏️ Байршил засах</b><span class="hint">Хайрцгийг толгойгоор нь чирнэ · баруун доод булангаас хэмжээг өөрчилнө · самбарын ирмэгийг чирж өргөнийг тохируулна</span>
   <button type="button" id="layAdd">+ Хайрцаг</button><button type="button" class="danger" id="layReset">Анхны байдал</button>
   <button type="button" id="layCancel">Болих</button><button type="button" class="primary" id="laySave">Хадгалах</button>
+</div>
+
+<div class="ov gate-ov" id="gateOv" hidden>
+  <form class="dlg" id="gateF" autocomplete="off" style="width:min(360px,100%);text-align:center">
+    <h3>🔐 Нэвтрэх</h3>
+    <p>Хуудас руу орох нууц үгээ оруулна уу.</p>
+    <div class="f"><input id="gateIn" type="password" autocomplete="off" placeholder="Нууц үг" required style="text-align:center"></div>
+    <div class="err" id="gateErr"></div>
+    <div class="dbar"><button type="submit" class="primary grow">Нэвтрэх</button></div>
+  </form>
 </div>
 
 <div class="ov" id="restOv" hidden>
@@ -1000,6 +1018,8 @@
     if (d && Array.isArray(d.log)) log = cleanLog(d.log); else if (!keepKeys) log = [];
     if (d && Array.isArray(d.quotes)) quotes = cleanQuotes(d.quotes); else if (!keepKeys) quotes = null;
     if (d && Array.isArray(d.jokes)) jokes = cleanQuotes(d.jokes); else if (!keepKeys) jokes = null;
+    if (d && 'gate' in d) gate = d.gate && /^[0-9a-f]{64}$/.test(d.gate.hash) && /^[0-9a-f]{8,64}$/.test(d.gate.salt) ? { salt: d.gate.salt, hash: d.gate.hash } : null; else if (!keepKeys) gate = null;
+    queueMicrotask(() => checkGate());
     dropDeleted();
     queueMicrotask(() => applyLayout());
   }
@@ -1038,15 +1058,15 @@
   }
   const defaults = () => ({ cats: DEF_CATS, links: DEF_LINKS.map(([cat, name, url, note, logo], i) => ({ cat, name, url, note, logo, order: i })) });
 
-  let cats = DEF_CATS, links = [], keys = [], deleted = [], trash = [], undeleted = new Set(), layout = null, log = [], quotes = null, jokes = null;
+  let cats = DEF_CATS, links = [], keys = [], deleted = [], trash = [], undeleted = new Set(), layout = null, log = [], quotes = null, jokes = null, gate = null;
   try { applyData(JSON.parse(localStorage.getItem(LS_CACHE) || 'null') || defaults()); } catch { applyData(defaults()); }
   let token = sessionStorage.getItem(TOK_KEY) || localStorage.getItem(TOK_KEY) || '';
   // isAdmin = линк засах эрхтэй (гишүүн эсвэл админ); isFull = бүрэн админ (ангилал, нууц үг)
   let isAdmin = false, isFull = false, who = sessionStorage.getItem(WHO_KEY) || localStorage.getItem(WHO_KEY) || '', activeCat = 'all', q = '';
   let savedRole = sessionStorage.getItem(ROLE_KEY) || localStorage.getItem(ROLE_KEY) || 'admin';
 
-  const payload = () => ({ updated: new Date().toISOString(), cats, links, keys, deleted, trash, layout, log, quotes, jokes });
-  const cache = () => localStorage.setItem(LS_CACHE, JSON.stringify({ cats, links, keys, deleted, trash, layout, log, quotes }));
+  const payload = () => ({ updated: new Date().toISOString(), cats, links, keys, deleted, trash, layout, log, quotes, jokes, gate });
+  const cache = () => localStorage.setItem(LS_CACHE, JSON.stringify({ cats, links, keys, deleted, trash, layout, log, quotes, jokes, gate }));
   const hdr = (auth) => { const h = { Accept: 'application/vnd.github+json' }; if (auth && token) h.Authorization = `Bearer ${token}`; return h; };
 
   /* ---- Унших: эхлээд API (шинэ), дараа нь raw (кэштэй) ---- */
@@ -1964,6 +1984,31 @@
   renderTd();
 
   /* ---- Толгойн цас: canvas дээр жижиг дугуй ширхэгүүд аажуухан унаж, салхинд хэлбэлзэнэ ---- */
+  /* ---- 🚪 v42 Хаалга: Gist gate = {salt, hash=SHA-256(salt+нууц үг)}; зөв бол localStorage tl_gate = hash ---- */
+  async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  function checkGate() {
+    const need = !!(gate && localStorage.getItem('tl_gate') !== gate.hash);
+    $('#gateOv').hidden = !need; document.body.classList.toggle('gated', need);
+    if (need) setTimeout(() => $('#gateIn').focus(), 30);
+    $('#gateState').textContent = gate ? '✅ Нууц үг идэвхтэй' : '⚪ Нууц үг тавиагүй (хэн ч шууд орно)';
+  }
+  $('#gateF').addEventListener('submit', async e => {
+    e.preventDefault(); if (!gate) return checkGate();
+    const h = await sha(gate.salt + $('#gateIn').value.trim());
+    if (h === gate.hash) { localStorage.setItem('tl_gate', h); $('#gateIn').value = ''; $('#gateErr').textContent = ''; checkGate(); }
+    else { $('#gateErr').textContent = 'Нууц үг буруу байна'; $('#gateIn').select(); }
+  });
+  $('#gateSetBtn').addEventListener('click', async () => {
+    if (!isFull) return; const pw = $('#gatePw').value.trim();
+    if (pw.length < 3) { $('#admErr').textContent = 'Нууц үг 3-аас доошгүй тэмдэгт'; return; }
+    const salt = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join('');
+    gate = { salt, hash: await sha(salt + pw) }; localStorage.setItem('tl_gate', gate.hash); $('#gatePw').value = '';
+    save('Хуудасны нууц үг солигдлоо'); checkGate();
+  });
+  $('#gateOffBtn').addEventListener('click', () => {
+    if (!isFull || !gate || !confirm('Хуудасны нууц үгийг унтраах уу? Хэн ч шууд нэвтэрнэ.')) return;
+    gate = null; save('Хуудасны нууц үг унтарлаа'); checkGate();
+  });
   /* ---- ☕ Амрах: 20-20-20, санах ойн тоглоом, онигоо ---- */
   const JOKES = [
     "Нягтлан: «Дарга аа, баланс таарахгүй байна.» Дарга: «Хэд зөрөөд байна?» Нягтлан: «Таарсан хэсэг нь л зөрөөд байна.»",
