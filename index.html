@@ -180,6 +180,9 @@
     .top > .aph-row { grid-row: 3; }
     .rates-row[hidden], .news-row[hidden] { display: none !important; }
     .rate-src { color: var(--mute); text-decoration: none; font-weight: 600; } .rate-src:hover { text-decoration: underline; }
+    .log-box ul { list-style: none; margin: 6px 0 0; padding: 0; max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+    .log-box li { font-size: 12.5px; padding: 5px 10px; border-bottom: 1px solid var(--line); } .log-box li:last-child { border-bottom: 0; }
+    .log-box time { color: var(--mute); font-variant-numeric: tabular-nums; }
     .rate { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: light-dark(rgba(255,255,255,.75), rgba(255,255,255,.05)); white-space: nowrap; }
     .rate i { font-style: normal; font-size: 11.5px; } .rate.up i { color: light-dark(#0b7a50, #7fe0b5); } .rate.dn i { color: light-dark(#c62828, #ff8a80); }
     .quote-wrap:hover .quote.run { animation-play-state: paused; }
@@ -627,6 +630,11 @@
       <p>Өөрчлөлт бүр Gist-д шууд хадгалагдана.</p>
 
       <div class="full-only">
+        <h4>💬 Ишлэлүүд</h4>
+        <div class="hint" style="margin-bottom:6px">Нэг мөрөнд нэг ишлэл: <b>Зохиогч: ишлэлийн текст</b>. Мөр нэмэх, засах, устгаад «Ишлэл хадгалах» дарна. Бүх хүнд ижил харагдана.</div>
+        <textarea id="quoteBox" spellcheck="false" style="min-height:160px"></textarea>
+        <div class="dbar" style="margin-top:6px"><span class="hint grow" id="quoteN"></span><button type="button" id="quoteDefBtn">Анхдагч руу буцаах</button><button type="button" class="primary" id="quoteSaveBtn">Ишлэл хадгалах</button></div>
+        <hr class="sep">
       <h4>Ангилал (цэс)</h4>
       <div class="hint" style="margin-bottom:8px">Дарааллыг үндсэн хуудсан дээр ангиллын гарчиг эсвэл дээд талын чипийг чирж солино.</div>
       <div id="catBox">
@@ -644,6 +652,9 @@
 
       <hr class="sep">
       </div>
+      <h4>📋 Лог (өөрчлөлтийн түүх)</h4>
+      <div id="logBox" class="log-box"></div>
+      <hr class="sep">
       <h4>Нөөц JSON (Экспорт / Импорт)</h4>
       <textarea id="jsonBox" spellcheck="false" placeholder="Экспорт дарвал энд JSON гарна эсвэл JSON буулгаж Импортлоно"></textarea>
       <div class="dbar">
@@ -811,8 +822,15 @@
     if (d && Array.isArray(d.trash)) { try { trash = cleanLinks(d.trash, c.map(x => x[0])).slice(-300); } catch (e) { trash = []; } }
     else if (!keepKeys) trash = defaults().links.filter(l => deleted.includes(nurl(l.url))).map(l => ({ ...l, id: uid() })); // хуучин өгөгдөл: устгагдсан анхдагчийг хогийн сав руу
     if (d && d.layout && typeof d.layout === 'object') layout = cleanLayout(d.layout); else if (!keepKeys) layout = null;
+    if (d && Array.isArray(d.log)) log = cleanLog(d.log); else if (!keepKeys) log = [];
+    if (d && Array.isArray(d.quotes)) quotes = cleanQuotes(d.quotes); else if (!keepKeys) quotes = null;
     dropDeleted();
     queueMicrotask(() => applyLayout());
+  }
+  function cleanQuotes(a) { return [...new Set(a.filter(x => typeof x === 'string').map(x => x.replace(/\s+/g, ' ').trim().slice(0, 300)).filter(Boolean))].slice(0, 500); }
+  function cleanLog(a) {
+    return a.filter(x => x && typeof x.at === 'string' && !isNaN(new Date(x.at))).map(x => ({ at: x.at.slice(0, 30), who: String(x.who || '?').slice(0, 40), msg: String(x.msg || '').slice(0, 160) }))
+      .sort((p, q) => p.at.localeCompare(q.at)).slice(-200);
   }
   /* ---- Устгасан линкүүд: URL-ийг Gist-д тэмдэглэж, дахин гарч ирэхээс сэргийлнэ ---- */
   const nurl = u => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
@@ -844,15 +862,15 @@
   }
   const defaults = () => ({ cats: DEF_CATS, links: DEF_LINKS.map(([cat, name, url, note, logo], i) => ({ cat, name, url, note, logo, order: i })) });
 
-  let cats = DEF_CATS, links = [], keys = [], deleted = [], trash = [], undeleted = new Set(), layout = null;
+  let cats = DEF_CATS, links = [], keys = [], deleted = [], trash = [], undeleted = new Set(), layout = null, log = [], quotes = null;
   try { applyData(JSON.parse(localStorage.getItem(LS_CACHE) || 'null') || defaults()); } catch { applyData(defaults()); }
   let token = sessionStorage.getItem(TOK_KEY) || localStorage.getItem(TOK_KEY) || '';
   // isAdmin = линк засах эрхтэй (гишүүн эсвэл админ); isFull = бүрэн админ (ангилал, нууц үг)
   let isAdmin = false, isFull = false, who = sessionStorage.getItem(WHO_KEY) || localStorage.getItem(WHO_KEY) || '', activeCat = 'all', q = '';
   let savedRole = sessionStorage.getItem(ROLE_KEY) || localStorage.getItem(ROLE_KEY) || 'admin';
 
-  const payload = () => ({ updated: new Date().toISOString(), cats, links, keys, deleted, trash, layout });
-  const cache = () => localStorage.setItem(LS_CACHE, JSON.stringify({ cats, links, keys, deleted, trash, layout }));
+  const payload = () => ({ updated: new Date().toISOString(), cats, links, keys, deleted, trash, layout, log, quotes });
+  const cache = () => localStorage.setItem(LS_CACHE, JSON.stringify({ cats, links, keys, deleted, trash, layout, log, quotes }));
   const hdr = (auth) => { const h = { Accept: 'application/vnd.github+json' }; if (auth && token) h.Authorization = `Bearer ${token}`; return h; };
 
   /* ---- Унших: эхлээд API (шинэ), дараа нь raw (кэштэй) ---- */
@@ -881,7 +899,8 @@
     try {
       const g = await fetch(GAPI, { headers: hdr(true), cache: 'no-store' });
       const f = g.ok ? (await g.json()).files?.[GIST_FILENAME] : null;
-      const rd = f && !f.truncated ? JSON.parse(f.content || '{}').deleted : null;
+      const rj = f && !f.truncated ? JSON.parse(f.content || '{}') : {}, rd = rj.deleted;
+      if (Array.isArray(rj.log)) { const k = x => x.at + x.who + x.msg, have = new Set(log.map(k)); log = cleanLog([...log, ...rj.log.filter(x => x && !have.has(k(x)))]); }
       if (Array.isArray(rd)) { deleted = cleanDel([...deleted, ...rd]).filter(u => !undeleted.has(u)); dropDeleted(); cache(); render(); }
     } catch (e) {}
     const r = await fetch(GAPI, {
@@ -890,7 +909,8 @@
     });
     if (!r.ok) throw new Error('Хадгалахад алдаа (' + r.status + ')');
   }
-  async function save(msg) {
+  async function save(msg, detail) {
+    log.push({ at: new Date().toISOString(), who: who || '?', msg: String(msg + (detail ? ': ' + detail : '')).slice(0, 160) }); log = log.slice(-200);
     cache(); render();
     try { await push(); toast(msg + ' — хадгалагдлаа'); }
     catch (e) { toast(msg + ' — ' + e.message); }
@@ -975,7 +995,7 @@
     $('#missList').onclick = e => {
       const b = e.target.closest('button[data-mi]'); if (!b || !isFull) return;
       const it = list[+b.dataset.mi]; if (!it) return; const u = nurl(it.l.url);
-      if (b.dataset.act === 'add') { restoreLink(it.l); save('Сэргээгдлээ'); }
+      if (b.dataset.act === 'add') { restoreLink(it.l); save('Сэргээгдлээ', it.l.name || it.l.url); }
       else { if (it.del) trash = trash.filter(t => nurl(t.url) !== u); else if (!deleted.includes(u)) deleted.push(u); save('Жагсаалтаас хасагдлаа'); }
       renderMiss();
     };
@@ -1264,16 +1284,16 @@
     if (isDel(url)) { deleted = deleted.filter(u => u !== nurl(url)); undeleted.add(nurl(url)); }
     if (editing) Object.assign(editing, data);
     else links.push({ id: uid(), order: links.filter(l => l.cat === data.cat).length, ...data });
-    $('#edOv').hidden = true; save(editing ? 'Засагдлаа' : 'Нэмэгдлээ');
+    $('#edOv').hidden = true; save(editing ? 'Засагдлаа' : 'Нэмэгдлээ', data.name || data.url);
   });
   $('#edDel').addEventListener('click', () => {
     if (!editing) return;
-    const du = nurl(editing.url);
+    const du = nurl(editing.url), dname = editing.name || editing.url;
     links = links.filter(l => l !== editing && nurl(l.url) !== du);
     if (!deleted.includes(du)) deleted.push(du); undeleted.delete(du);
     trash = trash.filter(t => nurl(t.url) !== du);
     trash.push({ ...editing, logo: String(editing.logo || '').length > 30000 ? '' : editing.logo }); trash = trash.slice(-300);
-    $('#edOv').hidden = true; save('Бүр мөсөн устгагдлаа');
+    $('#edOv').hidden = true; save('Бүр мөсөн устгагдлаа', dname);
   });
   $('#edCancel').addEventListener('click', () => $('#edOv').hidden = true);
 
@@ -1338,8 +1358,32 @@
     document.querySelectorAll('.full-only').forEach(x => x.hidden = !isFull);
     $('#admTitle').textContent = isFull ? 'Админ самбар' : 'Гишүүний самбар';
     if (isFull) { renderCatEditor(); renderKeys(); }
+    if (isAdmin) renderLog();
+    if (isFull) { $('#quoteBox').value = (quotes && quotes.length ? quotes : APHORISMS).join('\n'); updQN(); }
     $('#admOv').hidden = false;
     setTimeout(() => (isAdmin ? null : $('#loginPw').focus()), 30);
+  }
+  const updQN = () => { $('#quoteN').textContent = $('#quoteBox').value.split('\n').filter(x => x.trim()).length + ' ишлэл' + (quotes && quotes.length ? '' : ' (анхдагч)'); };
+  $('#quoteBox').addEventListener('input', updQN);
+  $('#quoteSaveBtn').addEventListener('click', () => {
+    if (!isFull) return; const q = cleanQuotes($('#quoteBox').value.split('\n'));
+    if (!q.length) { $('#admErr').textContent = 'Дор хаяж нэг ишлэл бичнэ үү'; return; }
+    quotes = q; $('#quoteBox').value = q.join('\n'); updQN(); save('Ишлэл шинэчлэгдлээ', q.length + ' ишлэл');
+  });
+  $('#quoteDefBtn').addEventListener('click', () => {
+    if (!isFull || !confirm('Ишлэлүүдийг анхдагч жагсаалтаар солих уу?')) return;
+    quotes = null; $('#quoteBox').value = APHORISMS.join('\n'); updQN(); save('Ишлэл анхдагч руу буцлаа');
+  });
+  async function renderLog() {
+    const p2 = n => String(n).padStart(2, '0');
+    const dt = iso => { const t = new Date(iso).getTime(); if (isNaN(t)) return ''; const d = new Date(t + 8 * 3600e3); return `${p2(d.getUTCMonth() + 1)}/${p2(d.getUTCDate())} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; };
+    const rows = log.slice(-40).reverse().map(x => `<li><time>${esc(dt(x.at))}</time> <b>${esc(x.who)}</b> · ${esc(x.msg)}</li>`).join('');
+    $('#logBox').innerHTML = `<div class="hint" id="logAuto">🤖 Автомат татагч шалгаж байна…</div><ul>${rows || '<li class="hint">Одоогоор бичлэг алга (энэ шинэчлэлтээс хойшхи өөрчлөлтүүд бичигдэнэ).</li>'}</ul>`;
+    try {
+      const get = async n => { const r = await fetch(n + '?t=' + Date.now(), { cache: 'no-store' }); return r.ok ? r.json() : null; };
+      const [w, f] = await Promise.all([get('wx.json').catch(() => null), get('feed.json').catch(() => null)]);
+      $('#logAuto').innerHTML = `🤖 Цаг агаар: ${w?.fetched ? esc(dt(w.fetched)) : '—'} · Ханш: ${f?.fetched ? esc(dt(f.fetched)) + (f.rates?.date ? ' (' + esc(f.rates.date) + ')' : '') : '—'} · <a href="https://github.com/${GIST_OWNER}/team-links/actions" target="_blank" rel="noopener noreferrer">GitHub Actions лог</a>`;
+    } catch { $('#logAuto').textContent = '🤖 Автомат татагчийн мэдээлэл олдсонгүй'; }
   }
   async function afterLogin() { $('#admOv').hidden = true; await pull(true); if (pendingAdd) { pendingAdd = false; openEd(); } }
   $('#loginF').addEventListener('submit', async e => {
@@ -1409,14 +1453,16 @@
         if (over > 0 && getComputedStyle(el).whiteSpace === 'nowrap' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
           el.style.setProperty('--from', box.clientWidth / 2 + 'px'); el.style.setProperty('--to', -(over + box.clientWidth / 2) + 'px');
           const sec = Math.max(8, (el.scrollWidth + box.clientWidth) / 90); el.style.setProperty('--dur', sec + 's');
-          el.classList.add('run'); setTimeout(show, sec * 1000 + 600);
-        } else { el.classList.add('in'); setTimeout(show, 8000); }
+          el.classList.add('run'); setTimeout(show, sec * 1000 + 2600);
+        } else { el.classList.add('in'); setTimeout(show, 10000); }
       };
       show();
     }
     // 1) Ишлэл — тусдаа мөр
-    let i = Math.floor(Math.random() * APHORISMS.length);
-    ticker($('#quote'), el => { el.textContent = APHORISMS[i]; i = (i + 1) % APHORISMS.length; return true; });
+    // Gist-ийн quotes (админ засна) байвал түүнийг, үгүй бол анхдагч жагсаалт
+    const QL = () => quotes && quotes.length ? quotes : APHORISMS;
+    let i = Math.floor(Math.random() * QL().length);
+    ticker($('#quote'), el => { const L = QL(); el.textContent = L[i % L.length]; i = (i + 1) % L.length; return true; });
     // 2) feed.json (GitHub Actions 30 мин тутам): ханш → тогтмол чипүүд, ТЕГ мэдээ + хугацаа → урсдаг мөр
     async function loadFeed() {
       try {
