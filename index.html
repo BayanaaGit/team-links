@@ -130,6 +130,7 @@
     .group.int .gh .dot { background: #0891b2; }
     .group.law .gh .dot { background: #16a34a; }
     .group.ai  .gh .dot { background: #3b82f6; }
+    .group.pub .gh .dot { background: #0d9488; }
     .gh h2 { font-size: 16.5px; font-weight: 700; margin: 0; letter-spacing: -.015em; }
     .group.tax .gh h2 { color: var(--accent); }
     .gh .cnt { font-size: 12px; font-weight: 600; color: var(--mute); background: var(--chip); padding: 1px 8px; border-radius: 999px; }
@@ -227,8 +228,8 @@
     @media (max-width: 640px) { .two { grid-template-columns: 1fr; } .tools .lbl { display: none; } }
 
     /* ---- Зүүн талын жагсаалт ---- */
-    .layout { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 22px; align-items: start; }
-    .side { position: sticky; top: calc(var(--hh, 150px) + 16px); display: grid; gap: 10px; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
+    .layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 22px; align-items: start; }
+    .side { max-height: calc(100vh - var(--hh, 150px) - 32px); overflow: auto; position: sticky; top: calc(var(--hh, 150px) + 16px); display: grid; gap: 10px; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
     .side-list { display: grid !important; gap: 6px; }
     .side-list button { width: 100%; justify-content: flex-start; }
     .side .sub { justify-content: flex-start; }
@@ -248,6 +249,42 @@
     .row .acts { right: 4px; }
     .row .ib { min-height: 26px; min-width: 26px; padding: 3px; }
     .row:hover .grip, .row:hover .acts, .row:focus-within .acts { opacity: 1; }
+    .widget { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 6px; }
+    .widget h4 { margin: 0; font-size: 14px; }
+    .al-add { display: grid; grid-template-columns: 82px minmax(0, 1fr) 34px; gap: 4px; }
+    .al-add input { min-height: 34px; padding: 4px 6px; font-size: 13px; }
+    .al-add button { min-height: 34px; padding: 0; justify-content: center; }
+    .al-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+    .al-list li { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 6px; align-items: center; font-size: 13px; padding: 4px 6px; border-radius: 8px; background: var(--chip); }
+    .al-list li.off { opacity: .5; }
+    .al-list b { font-variant-numeric: tabular-nums; }
+    .al-list span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #memo { min-height: 130px; font: 13px/1.5 inherit; font-family: inherit; resize: vertical; background: light-dark(#f7fcf9, #17251f); }
+    .memo-bar { display: flex; justify-content: space-between; align-items: center; }
+    .ringing { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; background: rgba(8, 30, 50, .45); backdrop-filter: blur(3px); }
+    .ring-card { background: var(--panel); border-radius: 18px; padding: 26px 30px; text-align: center; display: grid; gap: 12px; box-shadow: var(--shadow-drag); min-width: 260px; }
+    .ring-ico { font-size: 52px; animation: shake .5s ease-in-out infinite; }
+    .ring-t { font-size: 20px; font-weight: 800; }
+    @keyframes shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+    /* ---- Авсаархан sidebar ---- */
+    main.pad, header.pad { padding-left: 12px; padding-right: 16px; }
+    .wrap.layout, header .wrap { max-width: 1600px; margin-left: 0; }
+    .layout { grid-template-columns: 200px minmax(0, 1fr) !important; gap: 16px !important; }
+    .side { padding: 8px !important; gap: 6px !important; border-radius: 12px !important; }
+    .side-list { grid-template-columns: 1fr 1fr; gap: 4px !important; }
+    .side-list button { min-height: 30px; padding: 4px 6px; font-size: 12px; gap: 3px; justify-content: center; }
+    .side-list #addBtn { grid-column: 1 / -1; order: -1; justify-content: center; }
+    .side .sub { gap: 4px; }
+    .side .sub span { font-size: 10.5px; padding: 0 6px; }
+    .widget { padding-top: 6px !important; gap: 4px !important; }
+    .widget h4 { font-size: 12.5px !important; }
+    .widget .hint { font-size: 10.5px; line-height: 1.3; }
+    .al-add { grid-template-columns: 88px minmax(0, 1fr) 28px !important; gap: 3px !important; }
+    .al-add input, .al-add button { min-height: 28px !important; height: 28px; font-size: 12px !important; }
+    .al-list li { padding: 2px 4px !important; font-size: 12px !important; gap: 4px !important; }
+    .al-list .ib { min-height: 22px; min-width: 22px; padding: 2px; }
+    #memo { min-height: 80px !important; font-size: 12.5px !important; padding: 6px 8px; }
+    .memo-bar .ib { min-height: 24px; min-width: 24px; padding: 2px; }
   </style>
 </head>
 <body>
@@ -288,7 +325,21 @@
             <span id="modeBadge" class="mode-pill local">Ачаалж байна…</span>
             <span id="roleBadge" class="role-pill">Үзэгч</span>
           </div>
+          <section class="widget" aria-label="Сэрүүлэг">
+            <h4>⏰ Сэрүүлэг</h4>
+            <div class="al-add"><input type="time" id="alTime" aria-label="Цаг"><input id="alLabel" maxlength="60" placeholder="Юуны тулд?" aria-label="Тайлбар"><button type="button" id="alAddBtn" class="primary" title="Сэрүүлэг нэмэх">+</button></div>
+            <ul id="alList" class="al-list"></ul>
+            <div class="hint">Энэ хуудас нээлттэй байх үед дуугарна.</div>
+          </section>
+          <section class="widget" aria-label="Тэмдэглэл">
+            <h4>📝 Түр тэмдэглэл</h4>
+            <textarea id="memo" placeholder="Энд бичсэн зүйл зөвхөн таны хөтөч дээр хадгалагдана…"></textarea>
+            <div class="memo-bar"><span class="hint" id="memoState"></span><button type="button" id="memoClr" class="ib" title="Цэвэрлэх">🗑</button></div>
+          </section>
         </aside>
+        <div class="ringing" id="ringOv" hidden role="alertdialog" aria-live="assertive">
+          <div class="ring-card"><div class="ring-ico">⏰</div><div class="ring-t" id="ringText"></div><button type="button" class="primary" id="ringStop">Унтраах</button></div>
+        </div>
   <div id="mainWrap">
     <div class="info-bar">
       <span id="modeHint">Орон нутгийн горим: өөрчлөлт энэ хөтөч дээр хадгалагдана.</span>
@@ -413,7 +464,7 @@
   const WHO_KEY = 'tl_admin_who_v4';
   const ROLE_KEY = 'tl_role_v5';
 
-  const DEF_CATS = [['tax', 'Татвар'], ['int', 'Дотоод систем'], ['law', 'Хууль, мэдээлэл'], ['ai', 'AI & Орчуулга'], ['oth', 'Бусад']];
+  const DEF_CATS = [['tax', 'Татвар'], ['int', 'Дотоод систем'], ['law', 'Хууль, мэдээлэл'], ['ai', 'AI & Орчуулга'], ['pub', 'Олон нийтийн платформ'], ['oth', 'Бусад']];
   const DEF_LINKS = [
     ['tax', 'TAIS', 'https://tais.mta.mn/login', 'Татварын нэгдсэн систем', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSklYg3Gz9euwQlF4VxAKX7gfDAxh2U9Tzpaw&s'],
     ['tax', 'TABLEAU', 'https://taxreport.mta.gov.mn/#/signin?isDefaultIdentityPoolLogin=true&redirect=%2Fexplore', 'Тайлан, шинжилгээ', 'https://w7.pngwing.com/pngs/138/659/png-transparent-tableau-software-hd-logo.png'],
@@ -428,6 +479,18 @@
     ['ai', 'Monica AI', 'https://monica.im/home/chat/Monica/monica', 'AI туслах', 'https://www.productpedia.io/wp-content/uploads/2024/03/monica-ai.jpg'],
     ['ai', 'DeepL Translator', 'https://www.deepl.com/en/translator', 'Орчуулга', ''],
     ['int', 'Цахим сургалт', 'https://e-learning.mta.mn/#/lms/participant', 'МТА-ийн цахим сургалт', ''],
+    ['pub', 'E-Mongolia', 'https://e-mongolia.mn/', 'Төрийн цахим үйлчилгээ', ''],
+    ['pub', 'Gmail', 'https://mail.google.com/', 'Google шуудан', ''],
+    ['pub', 'Google Drive', 'https://drive.google.com/', 'Файл хадгалах', ''],
+    ['pub', 'Google Meet', 'https://meet.google.com/', 'Видео хурал', ''],
+    ['pub', 'Zoom', 'https://zoom.us/', 'Видео хурал', ''],
+    ['pub', 'Google Translate', 'https://translate.google.com/', 'Орчуулга', ''],
+    ['pub', 'Google Maps', 'https://maps.google.com/', 'Газрын зураг', ''],
+    ['pub', 'Facebook', 'https://www.facebook.com/', 'Сошиал', ''],
+    ['pub', 'Messenger', 'https://www.messenger.com/', 'Чат', ''],
+    ['pub', 'YouTube', 'https://www.youtube.com/', 'Видео', ''],
+    ['pub', 'Telegram', 'https://web.telegram.org/', 'Чат', ''],
+    ['pub', 'LinkedIn', 'https://www.linkedin.com/', 'Мэргэжлийн сүлжээ', ''],
     ['int', 'Google Sheet (Линк)', 'https://docs.google.com/spreadsheets/d/1G4VL2-qfxNqaUyiy5WfGJDDZM3NjHUgTzZqCO5bGO1I/edit?gid=0#gid=0', 'Дундын хүснэгт', '']
   ];
 
@@ -891,6 +954,7 @@
   $('#resetDefBtn').addEventListener('click', () => { if (!isFull) return; applyData(defaults(), true); $('#admOv').hidden = true; save('Анхдагч жагсаалт сэргээгдлээ'); });
   $('#mergeDefBtn').addEventListener('click', () => {
     if (!isFull) return;
+    DEF_CATS.forEach(([id, nm]) => { if (!cats.some(c => c[0] === id)) cats.splice(Math.max(0, cats.findIndex(c => c[0] === 'oth')), 0, [id, nm]); });
     const have = new Set(links.map(l => l.url.replace(/\/+$/, '')));
     const add = cleanLinks(defaults().links, cats.map(c => c[0])).filter(l => !have.has(l.url.replace(/\/+$/, '')));
     if (!add.length) { $('#admErr').textContent = 'Дутуу линк алга'; return; }
@@ -915,7 +979,7 @@
   $('#list').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) openEd(links.find(l => l.id === b.dataset.edit)); });
   document.addEventListener('keydown', e => {
     if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); }
-    if (e.key === 'Escape') ['#edOv', '#admOv'].forEach(s => $(s).hidden = true);
+    if (e.key === 'Escape') { ['#edOv', '#admOv'].forEach(s => $(s).hidden = true); if (!$('#ringOv').hidden) stopRing(); }
   });
 
   /* ---- Мэндчилгээ, солигддог ишлэл ---- */
@@ -941,6 +1005,7 @@
       const d = new Date(), p = n => String(n).padStart(2, '0');
       $('#today').textContent = `${d.getFullYear()} оны ${d.getMonth() + 1}-р сарын ${d.getDate()}, ${DAYS[d.getDay()]} гараг`;
       $('#clock').textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+      try { checkAlarms(d); } catch {}
     };
     tick(); setInterval(tick, 1000);
   })();
@@ -948,6 +1013,73 @@
   const hdr0 = document.querySelector('header');
   const setHH = () => document.documentElement.style.setProperty('--hh', hdr0.offsetHeight + 'px');
   new ResizeObserver(setHH).observe(hdr0); setHH();
+
+  /* ---- Сэрүүлэг (хувийн, энэ хөтөч дээр) ---- */
+  const AL_KEY = 'tl_alarms_v1', MEMO_KEY = 'tl_memo_v1';
+  let alarms = (() => { try { return JSON.parse(localStorage.getItem(AL_KEY) || '[]').filter(a => /^\d\d:\d\d$/.test(a.time)); } catch { return []; } })();
+  let actx = null, ringTimer = null;
+  const saveAl = () => localStorage.setItem(AL_KEY, JSON.stringify(alarms));
+  const todayStr = () => new Date().toISOString().slice(0, 10);
+  function renderAl() {
+    alarms.sort((a, b) => a.time.localeCompare(b.time));
+    $('#alList').innerHTML = alarms.map(a => `<li class="${a.on ? '' : 'off'}">
+      <input type="checkbox" data-alon="${esc(a.id)}" ${a.on ? 'checked' : ''} aria-label="Асаах/унтраах">
+      <b>${esc(a.time)}</b><span title="${esc(a.label)}">${esc(a.label || 'Сэрүүлэг')}</span>
+      <button type="button" class="ib" data-aldel="${esc(a.id)}" title="Устгах">✕</button></li>`).join('');
+  }
+  function beep() {
+    if (!actx) return;
+    const t = actx.currentTime;
+    [0, .25, .5].forEach(d => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = 880; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.35, t + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d + .2);
+      o.start(t + d); o.stop(t + d + .22);
+    });
+  }
+  function ring(a) {
+    $('#ringText').textContent = `${a.time} — ${a.label || 'Сэрүүлэг'}`;
+    $('#ringOv').hidden = false;
+    actx?.resume?.(); beep(); clearInterval(ringTimer);
+    let n = 0; ringTimer = setInterval(() => { beep(); if (++n > 40) stopRing(); }, 1500);
+    const t0 = document.title; let blink = 0;
+    ring._t = setInterval(() => { document.title = (blink++ % 2) ? t0 : '⏰ ' + (a.label || 'Сэрүүлэг'); }, 800); ring._title = t0;
+    if ('Notification' in window && Notification.permission === 'granted') { try { new Notification('⏰ ' + a.time, { body: a.label || 'Сэрүүлэг' }); } catch {} }
+  }
+  function stopRing() {
+    clearInterval(ringTimer); clearInterval(ring._t); if (ring._title) document.title = ring._title;
+    $('#ringOv').hidden = true;
+  }
+  function checkAlarms(d) {
+    const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, day = todayStr();
+    alarms.forEach(a => { if (a.on && a.time === hm && a.fired !== day) { a.fired = day; a.on = false; saveAl(); renderAl(); ring(a); } });
+  }
+  $('#alAddBtn').addEventListener('click', () => {
+    const time = $('#alTime').value; if (!/^\d\d:\d\d$/.test(time)) { $('#alTime').focus(); return; }
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {}
+    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+    alarms.push({ id: uid(), time, label: $('#alLabel').value.trim().slice(0, 60), on: true });
+    $('#alLabel').value = ''; saveAl(); renderAl(); toast(`⏰ ${time} сэрүүлэг тавигдлаа`);
+  });
+  $('#alLabel').addEventListener('keydown', e => { if (e.key === 'Enter') $('#alAddBtn').click(); });
+  $('#alList').addEventListener('click', e => {
+    const del = e.target.closest('[data-aldel]')?.dataset.aldel;
+    if (del) { alarms = alarms.filter(a => a.id !== del); saveAl(); renderAl(); return; }
+    const on = e.target.closest('[data-alon]')?.dataset.alon;
+    if (on) { const a = alarms.find(x => x.id === on); a.on = e.target.checked; if (a.on) { a.fired = ''; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {} } saveAl(); renderAl(); }
+  });
+  $('#ringStop').addEventListener('click', stopRing);
+  document.addEventListener('pointerdown', () => { try { if (alarms.some(a => a.on)) { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } } catch {} }, { once: true });
+  renderAl();
+
+  /* ---- Түр тэмдэглэл (хувийн) ---- */
+  $('#memo').value = localStorage.getItem(MEMO_KEY) || '';
+  let memoT;
+  $('#memo').addEventListener('input', () => {
+    $('#memoState').textContent = 'Бичиж байна…'; clearTimeout(memoT);
+    memoT = setTimeout(() => { localStorage.setItem(MEMO_KEY, $('#memo').value); $('#memoState').textContent = 'Хадгалагдлаа ✓'; }, 400);
+  });
+  $('#memoClr').addEventListener('click', () => { if (!$('#memo').value) return; $('#memo').value = ''; localStorage.removeItem(MEMO_KEY); $('#memoState').textContent = 'Цэвэрлэгдлээ'; });
 
   setMode(); render();
   (token ? tryAdmin(token, !!localStorage.getItem(TOK_KEY), true) : Promise.resolve()).then(() => pull(true));
