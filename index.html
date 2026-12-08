@@ -177,7 +177,7 @@
     /* Урсдаг мөр: лого+мэндчилгээний доор, толгойн бүтэн өргөнөөр (лого хөдлөхгүй) */
     .top > .quote-row, .top > .rates-row { grid-column: 1 / -1; text-align: center; margin-top: 0; min-width: 0; }
     .top > .rates-row { grid-row: 2; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 8px; font-size: 13px; }
-    .top > .news-row { grid-row: 3; } .top > .aph-row { grid-row: 4; }
+    .top > .aph-row { grid-row: 3; }
     .rates-row[hidden], .news-row[hidden] { display: none !important; }
     .rate-src { color: var(--mute); text-decoration: none; font-weight: 600; } .rate-src:hover { text-decoration: underline; }
     .rate { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: light-dark(rgba(255,255,255,.75), rgba(255,255,255,.05)); white-space: nowrap; }
@@ -474,6 +474,7 @@
     #alTime { cursor: pointer; }
     /* GitHub Gist / Үзэгч шошго зөвхөн нэвтэрсэн үед */
     body:not(.signed) .box[data-box="tools"] .sub { display: none; }
+    #appTools #roleBadge { display: flex; align-items: center; justify-content: center; min-height: 34px; margin: 0; border-radius: 10px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   </style>
 </head>
 <body>
@@ -493,7 +494,6 @@
         </div>
       </div>
       <div class="rates-row" id="ratesRow" hidden></div>
-      <div class="quote-wrap quote-row news-row" id="newsWrap" hidden><div class="quote feed" id="news" aria-live="polite"></div></div>
       <div class="quote-wrap quote-row aph-row"><div class="quote" id="quote">Ажлын өндөр амжилт хүсье</div></div>
       <div class="w-slot zone" id="zH">
         <a class="weather box" data-box="weather" id="weather" href="https://weather.gov.mn/" target="_blank" rel="noopener noreferrer" title="Дэлгэрэнгүй: weather.gov.mn" hidden>
@@ -511,8 +511,9 @@
           <section class="widget box" data-box="tools" aria-label="Үйлдлүүд">
           <div class="side-title">Үйлдэл</div>
           <div class="tools side-list" id="appTools">
-            <button id="syncBtn" title="Gist-ээс татах / шинэчлэх">↻ <span class="lbl">Шинэчлэх</span></button>
             <button id="adminBtn" title="Админ тохиргоо">⚙️ <span class="lbl">Админ</span></button>
+            <span id="roleBadge" class="role-pill">Хэрэглэгч</span>
+            <button id="syncBtn" title="Линкийн жагсаалтыг дахин татах">↻ <span class="lbl">Шинэчлэх</span></button>
             <button id="addBtn" class="primary">+ <span>Линк нэмэх</span></button>
             <button id="missBtn" class="miss-btn" hidden title="Дутуу болон устгагдсан линкүүд — нэг нэгээр эсвэл бүгдийг сэргээх">+ <span class="lbl">Дутуу линк нэмэх</span> <b id="missN"></b></button>
             <button id="layBtn" title="Хайрцгуудыг чирж байрлуулах, хэмжээг өөрчлөх (зөвхөн админ)" hidden>✏️ <span class="lbl">Байршил засах</span></button>
@@ -520,7 +521,6 @@
           </div>
           <div class="sub">
             <span id="modeBadge" class="mode-pill local">Ачаалж байна…</span>
-            <span id="roleBadge" class="role-pill">Үзэгч</span>
           </div>
           </section>
           <section class="widget box" data-box="alarm" aria-label="Сэрүүлэг">
@@ -930,7 +930,7 @@
   function setMode() {
     $('#logoutBtn').hidden = !isAdmin; $('#layBtn').hidden = !isFull; if (!isFull && document.body.classList.contains('lay-edit')) layExit(false);
     const rb = $('#roleBadge');
-    rb.textContent = isAdmin ? `${isFull ? 'Админ' : 'Гишүүн'} · ${who}` : 'Үзэгч'; rb.className = 'role-pill' + (isAdmin ? ' admin' : '');
+    rb.textContent = isAdmin ? `${isFull ? 'Админ' : 'Гишүүн'} · ${who}` : 'Хэрэглэгч'; rb.className = 'role-pill' + (isAdmin ? ' admin' : '');
     const mb = $('#modeBadge'); mb.textContent = 'GitHub Gist'; mb.className = 'mode-pill'; document.body.classList.toggle('signed', !!isAdmin);
     $('#modeHint').textContent = isAdmin && !isFull
       ? 'Гишүүн: линк нэмэх, засах, чирж байршуулах боломжтой. Өөрчлөлт бүр Gist-д хадгалагдана.'
@@ -1418,7 +1418,6 @@
     let i = Math.floor(Math.random() * APHORISMS.length);
     ticker($('#quote'), el => { el.textContent = APHORISMS[i]; i = (i + 1) % APHORISMS.length; return true; });
     // 2) feed.json (GitHub Actions 30 мин тутам): ханш → тогтмол чипүүд, ТЕГ мэдээ + хугацаа → урсдаг мөр
-    let fi = 0, newsItems = [];
     async function loadFeed() {
       try {
         const r = await fetch('feed.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
@@ -1433,22 +1432,9 @@
             + chip('USD', 'ам.доллар', ra.USD, ra.prev?.USD) + chip('CNY', 'юань', ra.CNY, ra.prev?.CNY) + chip('RUB', 'рубль', ra.RUB, ra.prev?.RUB);
           $('#ratesRow').hidden = false;
         }
-        const items = [], today = new Date(); today.setHours(0, 0, 0, 0);
-        (f.cal || []).forEach(c => {
-          let y = today.getFullYear(), e = new Date(`${y}-${c.e}T00:00:00`); if (e < today) e = new Date(`${++y}-${c.e}T00:00:00`);
-          const sd = new Date(`${c.s > c.e ? y - 1 : y}-${c.s}T00:00:00`), left = Math.round((e - today) / 864e5);
-          if (left <= 10 && today >= new Date(sd - 3 * 864e5)) items.push({ t: `⏰ ${c.t} — ${c.e.replace('-', '/')} хүртэл (${left ? left + ' хоног үлдлээ' : 'өнөөдөр эцсийн өдөр'})`, u: 'https://mta.gov.mn/tax-calendar', w: 1 });
-        });
-        newsItems = items; $('#newsWrap').hidden = !items.length;
       } catch {}
     }
     loadFeed(); setInterval(loadFeed, 30 * 60 * 1000);
-    ticker($('#news'), el => {
-      if (!newsItems.length) return false;
-      const it = newsItems[fi++ % newsItems.length];
-      el.innerHTML = `<a href="${esc(it.u)}" target="_blank" rel="noopener noreferrer">${esc(it.t)}</a>`; if (it.w) el.classList.add('warn');
-      return true;
-    });
     const DAYS = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'];
     const tick = () => {
       const d = new Date(), p = n => String(n).padStart(2, '0');
