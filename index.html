@@ -200,6 +200,46 @@
     .dbar .grow { margin-right: auto; }
     .err { color: var(--accent); font-size: 13px; min-height: 1.2em; margin-top: 4px; }
     .hint { font-size: 12px; color: var(--mute); }
+    /* ---- Байршил (хайрцаг чирэх, хэмжээ) ---- */
+    @media (min-width: 901px) {
+      .side:not(.side-r) { width: var(--sl, 224px) !important; }
+      .side.side-r { width: var(--sr, 264px) !important; }
+      main.pad { padding-left: calc(var(--sl, 224px) + 20px) !important; padding-right: calc(var(--sr, 264px) + 36px) !important; }
+      body.no-r main.pad { padding-right: 20px !important; } body.no-r .side-r { display: none !important; }
+    }
+    .zone-c { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+    .zone-c:not(:empty) { margin-bottom: 14px; }
+    .zone-c > .box { flex: 1 1 260px; min-width: 200px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 10px 12px !important; }
+    .w-slot .widget { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; max-width: 340px; }
+    .box { box-sizing: border-box; }
+    .box[style*="height"] { overflow: auto; }
+    .cbox h4 { margin: 0; } .cb-body { font-size: 13px; line-height: 1.45; word-break: break-word; white-space: pre-wrap; }
+    .rz { display: none; }
+    .box-h { display: none; }
+    body.lay-edit .zone { outline: 2px dashed light-dark(#7aa7f0, #4b78c8); outline-offset: -3px; min-height: 70px; }
+    body.lay-edit .w-slot { min-width: 160px; }
+    body.lay-edit .box { outline: 1px dashed light-dark(#2f8f6a, #5fd0a0); resize: both; overflow: auto; min-height: 50px; position: relative; }
+    body.lay-edit .box.drag { opacity: .4; }
+    body.lay-edit .box-h { display: flex; gap: 6px; align-items: center; font-size: 11px; font-weight: 700; color: light-dark(#2b56b8, #9dbaff); background: light-dark(#e8eefc, rgba(60,110,220,.18)); border-radius: 6px; padding: 3px 6px; cursor: grab; user-select: none; }
+    body.lay-edit .box-h span { flex: 1; } body.lay-edit .box-h button { min-height: 20px; padding: 0 6px; font-size: 11px; }
+    body.lay-edit .cbox [contenteditable] { outline: 1px solid var(--line); border-radius: 4px; padding: 2px 4px; background: light-dark(#fff, rgba(255,255,255,.05)); }
+    body.lay-edit .rz { display: block; position: absolute; top: 0; bottom: 0; width: 8px; cursor: ew-resize; background: light-dark(rgba(60,110,220,.25), rgba(120,160,255,.3)); z-index: 5; }
+    body.lay-edit .side:not(.side-r) .rz { right: 0; } body.lay-edit .side-r .rz { left: 0; }
+    body.lay-edit.no-r .side-r { display: grid !important; } body.lay-edit.no-r main.pad { padding-right: calc(var(--sr, 264px) + 36px) !important; }
+    .lay-bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 90; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: min(960px, 96vw);
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-drag); padding: 10px 14px; }
+    .lay-bar .hint { flex: 1 1 260px; }
+    /* Сэрүүлгийн мөр: цаг + товч дээд мөрөнд, тайлбар доод мөрөнд (цаг нарийсахгүй) */
+    .al-add:not(.td-add) { grid-template-columns: minmax(120px, 1fr) 34px !important; }
+    .al-add:not(.td-add) #alTime { grid-column: 1; grid-row: 1; } .al-add:not(.td-add) #alAddBtn { grid-column: 2; grid-row: 1; }
+    .al-add:not(.td-add) #alLabel { grid-column: 1 / -1; grid-row: 2; }
+    .wsrc { font-size: 10.5px; font-weight: 600; color: light-dark(#0b7a50, #7fe0b5); }
+    .wsrc.alt { color: var(--mute); }
+    .miss-row { display: flex; gap: 6px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+    .miss-row .t { flex: 1; min-width: 0; }
+    .miss-row small { display: block; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .miss-tag { font-size: 11px; padding: 1px 6px; border-radius: 8px; background: light-dark(#e6f6ef, rgba(20,160,110,.15)); color: light-dark(#0b7a50, #7fe0b5); }
+    .miss-tag.del { background: light-dark(#e8eefc, rgba(60,110,220,.18)); color: light-dark(#2b56b8, #9dbaff); }
     textarea { min-height: 120px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel-2); }
 
     .logo-box { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px; border-radius: var(--r-md); background: var(--panel-2); border: 1px solid var(--line); }
@@ -402,8 +442,8 @@
         <div class="quote-wrap"><div class="quote" id="quote" aria-live="polite">Ажлын өндөр амжилт хүсье</div></div>
         </div>
       </div>
-      <div class="w-slot">
-        <a class="weather" id="weather" href="https://weather.gov.mn/" target="_blank" rel="noopener noreferrer" title="Дэлгэрэнгүй: weather.gov.mn" hidden>
+      <div class="w-slot zone" id="zH">
+        <a class="weather box" data-box="weather" id="weather" href="https://weather.gov.mn/" target="_blank" rel="noopener noreferrer" title="Дэлгэрэнгүй: weather.gov.mn" hidden>
           <span class="w-ico" id="wIco">⛅</span>
           <div><div class="w-t"><b id="wTemp">--°</b></div><div class="w-d" id="wDesc">Улаанбаатар</div><div class="w-d" id="wRange"></div></div>
         </a>
@@ -414,20 +454,23 @@
 
 <main class="pad">
  <div class="wrap layout">
-        <aside class="side" aria-label="Үйлдлүүд">
+        <aside class="side zone" id="zL" aria-label="Зүүн самбар"><i class="rz" data-rz="sl" title="Чирж өргөн/нарийн болгох"></i>
+          <section class="widget box" data-box="tools" aria-label="Үйлдлүүд">
           <div class="side-title">Үйлдэл</div>
           <div class="tools side-list" id="appTools">
             <button id="syncBtn" title="Gist-ээс татах / шинэчлэх">↻ <span class="lbl">Шинэчлэх</span></button>
             <button id="adminBtn" title="Админ тохиргоо">⚙️ <span class="lbl">Админ</span></button>
             <button id="addBtn" class="primary">+ <span>Линк нэмэх</span></button>
-            <button id="missBtn" class="miss-btn" hidden title="Анхдагч жагсаалтаас байхгүй линкүүдийг нэмнэ">+ <span class="lbl">Дутуу линк нэмэх</span> <b id="missN"></b></button>
+            <button id="missBtn" class="miss-btn" hidden title="Дутуу болон устгагдсан линкүүд — нэг нэгээр эсвэл бүгдийг сэргээх">+ <span class="lbl">Дутуу линк нэмэх</span> <b id="missN"></b></button>
+            <button id="layBtn" title="Хайрцгуудыг чирж байрлуулах, хэмжээг өөрчлөх (зөвхөн админ)" hidden>✏️ <span class="lbl">Байршил засах</span></button>
             <button id="logoutBtn" title="Админ горимоос гарах" hidden>Гарах</button>
           </div>
           <div class="sub">
             <span id="modeBadge" class="mode-pill local">Ачаалж байна…</span>
             <span id="roleBadge" class="role-pill">Үзэгч</span>
           </div>
-          <section class="widget" aria-label="Сэрүүлэг">
+          </section>
+          <section class="widget box" data-box="alarm" aria-label="Сэрүүлэг">
             <h4>⏰ Сэрүүлэг</h4>
             <button type="button" id="notifBtn" class="notif-btn" hidden>🔔 Компьютерийн мэдэгдэл асаах</button>
             <button type="button" id="soundTest" class="notif-btn">🔊 Дуу турших</button>
@@ -440,6 +483,7 @@
           <div class="ring-card"><div class="ring-ico">⏰</div><div class="ring-t" id="ringText"></div><button type="button" class="primary" id="ringStop">Унтраах</button></div>
         </div>
   <div id="mainWrap">
+    <div class="zone zone-c" id="zC" aria-label="Төв хайрцгууд"></div>
     <div class="bar" id="filterBar">
       <label class="search">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
@@ -453,8 +497,8 @@
       <span id="totalCount"></span>
     </div>
   </div>
-  <aside class="side side-r" aria-label="Тэмдэглэл">
-          <section class="widget" aria-label="Тэмдэглэл">
+  <aside class="side side-r zone" id="zR" aria-label="Баруун самбар"><i class="rz" data-rz="sr" title="Чирж өргөн/нарийн болгох"></i>
+          <section class="widget box" data-box="notes" aria-label="Тэмдэглэл">
             <h4>📝 Тэмдэглэл, хийх ажил</h4>
             <div class="prog" aria-label="Биелэлт"><div class="prog-bar"><i id="tdBar"></i></div><b id="tdPct">0%</b></div>
             <div class="hint" id="tdCount"></div>
@@ -485,8 +529,8 @@
           <div class="logo-url-row"><input id="fLogoUrl" type="url" placeholder="Зургийн линк буулгах: https://.../logo.png"></div>
           <div class="logo-btns">
             <label class="btn">📁 Файл<input type="file" id="fLogo" accept="image/*" hidden></label>
-            <button type="button" id="fLogoSite">🌐 Сайтаас татах</button>
-            <button type="button" id="fLogoClr">🔄 Автомат</button>
+            <button type="button" id="fLogoPaste">⬇️ Оруулсан линкээс татах</button>
+            <button type="button" id="fLogoClr">✕ Арилгах</button>
           </div>
         </div>
       </div>
@@ -562,6 +606,21 @@
       </div>
     </div>
     <div class="err" id="admErr"></div>
+  </div>
+</div>
+
+<div class="lay-bar" id="layBar" hidden>
+  <b>✏️ Байршил засах</b><span class="hint">Хайрцгийг толгойгоор нь чирнэ · баруун доод булангаас хэмжээг өөрчилнө · самбарын ирмэгийг чирж өргөнийг тохируулна</span>
+  <button type="button" id="layAdd">+ Хайрцаг</button><button type="button" class="danger" id="layReset">Анхны байдал</button>
+  <button type="button" id="layCancel">Болих</button><button type="button" class="primary" id="laySave">Хадгалах</button>
+</div>
+
+<div class="ov" id="missOv" hidden>
+  <div class="dlg">
+    <h3>Дутуу / устгагдсан линкүүд</h3>
+    <p>Мөр бүрийг тусад нь нэмэх (↩) эсвэл жагсаалтаас бүр мөсөн хасна (✕).</p>
+    <div id="missList"></div>
+    <div class="dbar"><button type="button" class="primary grow" id="missAll">Бүгдийг сэргээх</button><button type="button" id="missClose">Хаах</button></div>
   </div>
 </div>
 
@@ -695,7 +754,18 @@
     const c = cleanCats(Array.isArray(d) ? DEF_CATS : (d.cats || DEF_CATS));
     cats = c; links = cleanLinks(Array.isArray(d) ? d : (d.links || []), c.map(x => x[0]));
     if (!keepKeys) keys = cleanKeys(d && d.keys);
+    if (d && Array.isArray(d.deleted)) deleted = cleanDel(d.deleted); else if (!keepKeys) deleted = [];
+    if (d && Array.isArray(d.trash)) { try { trash = cleanLinks(d.trash, c.map(x => x[0])).slice(-300); } catch (e) { trash = []; } }
+    else if (!keepKeys) trash = defaults().links.filter(l => deleted.includes(nurl(l.url))).map(l => ({ ...l, id: uid() })); // хуучин өгөгдөл: устгагдсан анхдагчийг хогийн сав руу
+    if (d && d.layout && typeof d.layout === 'object') layout = cleanLayout(d.layout); else if (!keepKeys) layout = null;
+    dropDeleted();
+    queueMicrotask(() => applyLayout());
   }
+  /* ---- Устгасан линкүүд: URL-ийг Gist-д тэмдэглэж, дахин гарч ирэхээс сэргийлнэ ---- */
+  const nurl = u => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
+  const cleanDel = a => [...new Set(a.filter(x => typeof x === 'string' && x.length < 2100).map(nurl))].slice(-3000);
+  const isDel = u => deleted.includes(nurl(u));
+  function dropDeleted() { if (deleted.length) links = links.filter(l => !isDel(l.url)); }
 
   /* ---- Нууц үгээр token шифрлэх / тайлах (AES-GCM 256, PBKDF2-SHA256) ---- */
   const toB64 = u8 => btoa(String.fromCharCode(...u8));
@@ -721,15 +791,15 @@
   }
   const defaults = () => ({ cats: DEF_CATS, links: DEF_LINKS.map(([cat, name, url, note, logo], i) => ({ cat, name, url, note, logo, order: i })) });
 
-  let cats = DEF_CATS, links = [], keys = [];
+  let cats = DEF_CATS, links = [], keys = [], deleted = [], trash = [], undeleted = new Set(), layout = null;
   try { applyData(JSON.parse(localStorage.getItem(LS_CACHE) || 'null') || defaults()); } catch { applyData(defaults()); }
   let token = sessionStorage.getItem(TOK_KEY) || localStorage.getItem(TOK_KEY) || '';
   // isAdmin = линк засах эрхтэй (гишүүн эсвэл админ); isFull = бүрэн админ (ангилал, нууц үг)
   let isAdmin = false, isFull = false, who = sessionStorage.getItem(WHO_KEY) || localStorage.getItem(WHO_KEY) || '', activeCat = 'all', q = '';
   let savedRole = sessionStorage.getItem(ROLE_KEY) || localStorage.getItem(ROLE_KEY) || 'admin';
 
-  const payload = () => ({ updated: new Date().toISOString(), cats, links, keys });
-  const cache = () => localStorage.setItem(LS_CACHE, JSON.stringify({ cats, links, keys }));
+  const payload = () => ({ updated: new Date().toISOString(), cats, links, keys, deleted, trash, layout });
+  const cache = () => localStorage.setItem(LS_CACHE, JSON.stringify({ cats, links, keys, deleted, trash, layout }));
   const hdr = (auth) => { const h = { Accept: 'application/vnd.github+json' }; if (auth && token) h.Authorization = `Bearer ${token}`; return h; };
 
   /* ---- Унших: эхлээд API (шинэ), дараа нь raw (кэштэй) ---- */
@@ -754,6 +824,13 @@
   /* ---- Бичих: зөвхөн админ ---- */
   async function push() {
     if (!isAdmin) throw new Error('Админ биш');
+    // Өөр админы устгасан линкийг хуучин хуудаснаас буцааж бичихгүйн тулд Gist-ийн deleted-тэй нэгтгэнэ
+    try {
+      const g = await fetch(GAPI, { headers: hdr(true), cache: 'no-store' });
+      const f = g.ok ? (await g.json()).files?.[GIST_FILENAME] : null;
+      const rd = f && !f.truncated ? JSON.parse(f.content || '{}').deleted : null;
+      if (Array.isArray(rd)) { deleted = cleanDel([...deleted, ...rd]).filter(u => !undeleted.has(u)); dropDeleted(); cache(); render(); }
+    } catch (e) {}
     const r = await fetch(GAPI, {
       method: 'PATCH', headers: { ...hdr(true), 'Content-Type': 'application/json' },
       body: JSON.stringify({ description: `Сүүлд засварласан: ${who}`, files: { [GIST_FILENAME]: { content: JSON.stringify(payload(), null, 2) } } })
@@ -798,7 +875,7 @@
   }
 
   function setMode() {
-    $('#logoutBtn').hidden = !isAdmin;
+    $('#logoutBtn').hidden = !isAdmin; $('#layBtn').hidden = !isFull; if (!isFull && document.body.classList.contains('lay-edit')) layExit(false);
     const rb = $('#roleBadge');
     rb.textContent = isAdmin ? `${isFull ? 'Админ' : 'Гишүүн'} · ${who}` : 'Үзэгч'; rb.className = 'role-pill' + (isAdmin ? ' admin' : '');
     const mb = $('#modeBadge'); mb.textContent = 'GitHub Gist'; mb.className = 'mode-pill';
@@ -821,18 +898,165 @@
     const src = l.logo || siteIcon(l.url);
     return `<span class="badge" style="--h:${150 + hue(l.name || l.url) % 80}">${letter}${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>`;
   }
-  function missingCount() {
+  // Дутуу (анхдагчаас байхгүй) + устгагдсан (хогийн сав) линкүүд
+  function missCands() {
     try {
-      const have = new Set(links.map(l => l.url.replace(/\/+$/, '')));
-      return defaults().links.filter(l => !have.has(String(l.url).replace(/\/+$/, ''))).length;
-    } catch (e) { return 0; }
+      const have = new Set(links.map(l => nurl(l.url))), seen = new Set(), out = [];
+      trash.forEach(l => { const u = nurl(l.url); if (!have.has(u) && !seen.has(u)) { seen.add(u); out.push({ l, del: true }); } });
+      defaults().links.forEach(l => { const u = nurl(l.url); if (!have.has(u) && !seen.has(u) && !isDel(l.url)) { seen.add(u); out.push({ l, del: false }); } });
+      return out;
+    } catch (e) { return []; }
   }
+  const missingCount = () => missCands().length;
+  function restoreLink(l) {
+    const u = nurl(l.url); deleted = deleted.filter(x => x !== u); undeleted.add(u); trash = trash.filter(t => nurl(t.url) !== u);
+    const cid = cats.some(c => c[0] === l.cat) ? l.cat : 'oth';
+    links.push({ ...l, id: uid(), cat: cid, order: links.filter(x => x.cat === cid).length });
+  }
+  function renderMiss() {
+    const list = missCands();
+    $('#missList').innerHTML = list.length ? list.map(({ l, del }, i) => `<div class="miss-row"><div class="t"><b>${esc(l.name || l.url)}</b> <span class="miss-tag ${del ? 'del' : ''}">${del ? 'Устгагдсан' : 'Дутуу'}</span><small>${esc(l.url)}</small></div>
+      <button type="button" data-mi="${i}" data-act="add">↩ Нэмэх</button><button type="button" class="danger" data-mi="${i}" data-act="rm" title="${del ? 'Хогийн савнаас бүр мөсөн хасна' : 'Дахиж санал болгохгүй'}">✕</button></div>`).join('')
+      : '<div class="hint">Дутуу эсвэл устгагдсан линк алга.</div>';
+    $('#missAll').disabled = !list.length;
+    $('#missList').onclick = e => {
+      const b = e.target.closest('button[data-mi]'); if (!b || !isFull) return;
+      const it = list[+b.dataset.mi]; if (!it) return; const u = nurl(it.l.url);
+      if (b.dataset.act === 'add') { restoreLink(it.l); save('Сэргээгдлээ'); }
+      else { if (it.del) trash = trash.filter(t => nurl(t.url) !== u); else if (!deleted.includes(u)) deleted.push(u); save('Жагсаалтаас хасагдлаа'); }
+      renderMiss();
+    };
+  }
+  function openMiss() { if (!isFull) return; $('#admOv').hidden = true; renderMiss(); $('#missOv').hidden = false; }
   function updMiss() {
     const b = document.getElementById('missBtn'); if (!b) return;
     const n = isFull ? missingCount() : 0;
     b.hidden = !n; document.getElementById('missN').textContent = n ? '(' + n + ')' : '';
   }
-  document.getElementById('missBtn').addEventListener('click', () => document.getElementById('mergeDefBtn').click());
+  document.getElementById('missBtn').addEventListener('click', openMiss);
+
+  /* ---- Байршил: хайрцгуудыг самбар хооронд чирэх, хэмжээ, шинэ хайрцаг (Gist-ийн layout-д, бүх хүнд ижил) ---- */
+  function cleanLayout(L) {
+    const idOk = x => typeof x === 'string' && /^[\w-]{1,40}$/.test(x), cl = (v, a, b) => Number.isFinite(+v) && +v > 0 ? Math.max(a, Math.min(b, Math.round(+v))) : 0;
+    const out = { zones: {}, size: {}, sl: cl(L.sl, 160, 480), sr: cl(L.sr, 180, 520), boxes: [] };
+    ['zL', 'zC', 'zR', 'zH'].forEach(z => { out.zones[z] = (Array.isArray(L.zones?.[z]) ? L.zones[z] : []).filter(idOk).slice(0, 40); });
+    Object.entries(L.size && typeof L.size === 'object' ? L.size : {}).slice(0, 60).forEach(([k, v]) => { if (idOk(k)) out.size[k] = { w: cl(v?.w, 120, 1600), h: cl(v?.h, 40, 1600) }; });
+    out.boxes = (Array.isArray(L.boxes) ? L.boxes : []).filter(b => b && idOk(b.id) && b.id.startsWith('c_')).slice(0, 30)
+      .map(b => ({ id: b.id, title: String(b.title || '').slice(0, 60), text: String(b.text || '').slice(0, 3000) }));
+    return out;
+  }
+  function linkify(t) {
+    return esc(t).replace(/https?:\/\/[^\s<>"']+/g, u => { const h = u.replace(/&amp;/g, '&'); return safeHttpUrl(h) ? `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>` : u; });
+  }
+  function mkCBox(c) {
+    const el = document.createElement('section');
+    el.className = 'widget box cbox'; el.dataset.box = c.id;
+    el.innerHTML = `<h4 class="cb-t"></h4><div class="cb-body"></div>`;
+    el.querySelector('.cb-t').textContent = c.title || 'Шинэ хайрцаг';
+    el.querySelector('.cb-body').innerHTML = linkify(c.text || '');
+    el._raw = c.text || '';
+    return el;
+  }
+  const LAY_DEF = { zL: ['tools', 'alarm'], zC: [], zR: ['notes'], zH: ['weather'] };
+  function applyLayout() {
+    if (document.body.classList.contains('lay-edit')) return;
+    const L = layout || {}, zones = { zL: $('#zL'), zC: $('#zC'), zR: $('#zR'), zH: $('#zH') };
+    if (!zones.zL || !zones.zC) return;
+    document.querySelectorAll('.box.cbox').forEach(b => b.remove());
+    const byId = {}; document.querySelectorAll('[data-box]').forEach(b => { byId[b.dataset.box] = b; });
+    (L.boxes || []).forEach(c => { byId[c.id] = mkCBox(c); });
+    const placed = new Set();
+    Object.keys(zones).forEach(z => (L.zones?.[z] || []).forEach(id => { if (byId[id] && !placed.has(id)) { zones[z].append(byId[id]); placed.add(id); } }));
+    Object.entries(LAY_DEF).forEach(([z, ids]) => ids.forEach(id => { if (!placed.has(id) && byId[id]) { zones[z].append(byId[id]); placed.add(id); } }));
+    Object.keys(byId).forEach(id => { if (!placed.has(id)) zones.zC.append(byId[id]); });
+    Object.entries(byId).forEach(([id, el]) => { const s = L.size?.[id]; el.style.width = s?.w ? s.w + 'px' : ''; el.style.height = s?.h ? s.h + 'px' : ''; });
+    const st = document.documentElement.style;
+    L.sl ? st.setProperty('--sl', L.sl + 'px') : st.removeProperty('--sl');
+    L.sr ? st.setProperty('--sr', L.sr + 'px') : st.removeProperty('--sr');
+    layEmpty();
+  }
+  function layEmpty() { document.body.classList.toggle('no-r', !$('#zR').querySelector('.box')); }
+  const txt = el => el.innerText ?? el.textContent ?? '';
+  function readLayout() {
+    const L = { zones: {}, size: {}, boxes: [] };
+    ['zL', 'zC', 'zR', 'zH'].forEach(z => { L.zones[z] = [...$('#' + z).querySelectorAll(':scope > .box')].map(b => b.dataset.box); });
+    document.querySelectorAll('.box[data-box]').forEach(b => {
+      const w = parseInt(b.style.width) || 0, h = parseInt(b.style.height) || 0; if (w || h) L.size[b.dataset.box] = { w, h };
+      if (b.classList.contains('cbox')) L.boxes.push({ id: b.dataset.box, title: txt(b.querySelector('.cb-t')).trim(), text: txt(b.querySelector('.cb-body')).replace(/\n{3,}/g, '\n\n').trim() });
+    });
+    const cs = getComputedStyle(document.documentElement);
+    L.sl = parseInt(cs.getPropertyValue('--sl')) || 0; L.sr = parseInt(cs.getPropertyValue('--sr')) || 0;
+    return cleanLayout(L);
+  }
+  function boxHead(b) {
+    if (b.querySelector(':scope > .box-h')) return;
+    const h = document.createElement('div'); h.className = 'box-h';
+    const nm = b.classList.contains('cbox') ? 'Хайрцаг' : { tools: 'Үйлдэл', alarm: 'Сэрүүлэг', notes: 'Тэмдэглэл', weather: 'Цаг агаар' }[b.dataset.box] || b.dataset.box;
+    h.innerHTML = `⠿ <span>${esc(nm)}</span>${b.classList.contains('cbox') ? '<button type="button" class="danger" data-x>✕</button>' : ''}<button type="button" data-sz title="Хэмжээг анхных болгох">↺</button>`;
+    h.draggable = true; b.prepend(h);
+  }
+  let dragEl = null;
+  function layEnter() {
+    if (!isFull) return;
+    document.body.classList.add('lay-edit'); $('#layBar').hidden = false;
+    document.querySelectorAll('.box[data-box]').forEach(boxHead);
+    document.querySelectorAll('.cbox').forEach(b => { const t = b.querySelector('.cb-t'), bd = b.querySelector('.cb-body'); t.contentEditable = 'plaintext-only'; bd.textContent = b._raw || txt(bd); bd.contentEditable = 'plaintext-only'; });
+    if ($('#weather').hidden) { $('#weather').hidden = false; $('#weather').dataset.wasHidden = '1'; }
+  }
+  function layExit(keep) {
+    document.body.classList.remove('lay-edit'); $('#layBar').hidden = true;
+    document.querySelectorAll('.box-h').forEach(h => h.remove());
+    document.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
+    if ($('#weather').dataset.wasHidden) { delete $('#weather').dataset.wasHidden; if ($('#wTemp').textContent === '--°') $('#weather').hidden = true; }
+    if (!keep) applyLayout(); else layEmpty();
+  }
+  $('#layBtn').addEventListener('click', () => document.body.classList.contains('lay-edit') ? layExit(false) : layEnter());
+  $('#layCancel').addEventListener('click', () => layExit(false));
+  $('#laySave').addEventListener('click', () => { if (!isFull) return; layout = readLayout(); layExit(false); applyLayout(); save('Байршил хадгалагдлаа'); });
+  $('#layReset').addEventListener('click', () => {
+    if (!isFull) return; const keepBoxes = readLayout().boxes;
+    layout = keepBoxes.length ? { zones: { zL: [], zC: keepBoxes.map(b => b.id), zR: [], zH: [] }, size: {}, sl: 0, sr: 0, boxes: keepBoxes } : null;
+    layExit(false); applyLayout(); layEnter(); toast('Анхны байрлал — «Хадгалах» дарж батална');
+  });
+  $('#layAdd').addEventListener('click', () => {
+    const el = mkCBox({ id: 'c_' + uid().slice(0, 10), title: 'Шинэ хайрцаг', text: 'Текст эсвэл https:// линк бичнэ үү' });
+    $('#zC').prepend(el); boxHead(el); el.querySelector('.cb-t').contentEditable = 'plaintext-only'; el.querySelector('.cb-body').contentEditable = 'plaintext-only';
+    el.querySelector('.cb-t').focus();
+  });
+  document.addEventListener('click', e => {
+    if (!document.body.classList.contains('lay-edit')) return;
+    const b = e.target.closest('.box-h button'); if (!b) return; const box = b.closest('.box');
+    if (b.hasAttribute('data-x')) box.remove(); else { box.style.width = ''; box.style.height = ''; }
+  });
+  document.addEventListener('dragstart', e => {
+    const h = e.target.closest?.('.box-h'); if (!h || !document.body.classList.contains('lay-edit')) return;
+    dragEl = h.parentElement; dragEl.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'box');
+  });
+  document.addEventListener('dragend', () => { if (dragEl) dragEl.classList.remove('drag'); dragEl = null; layEmpty(); });
+  document.addEventListener('dragover', e => {
+    if (!dragEl) return; const z = e.target.closest?.('.zone'); if (!z) return;
+    e.preventDefault();
+    const sibs = [...z.querySelectorAll(':scope > .box')].filter(b => b !== dragEl);
+    const horiz = z.id === 'zC';
+    const next = sibs.find(b => { const r = b.getBoundingClientRect(); return horiz ? (e.clientY < r.top + r.height / 2 && e.clientX < r.right) || e.clientY < r.top : e.clientY < r.top + r.height / 2; });
+    if (next) { if (dragEl.nextElementSibling !== next) z.insertBefore(dragEl, next); } else if (z.lastElementChild !== dragEl) z.append(dragEl);
+  });
+  document.addEventListener('drop', e => { if (dragEl) e.preventDefault(); });
+  // Самбарын өргөн
+  document.addEventListener('pointerdown', e => {
+    const g = e.target.closest?.('.rz'); if (!g || !document.body.classList.contains('lay-edit')) return;
+    e.preventDefault(); const v = g.dataset.rz, st = document.documentElement.style;
+    const mv = ev => { const w = v === 'sl' ? ev.clientX : innerWidth - ev.clientX; st.setProperty('--' + v, Math.max(v === 'sl' ? 160 : 180, Math.min(v === 'sl' ? 480 : 520, Math.round(w))) + 'px'); };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+  });
+  $('#missClose').addEventListener('click', () => $('#missOv').hidden = true);
+  $('#missAll').addEventListener('click', () => {
+    if (!isFull) return; const list = missCands(); if (!list.length) return;
+    DEF_CATS.forEach(([id, nm]) => { if (!cats.some(c => c[0] === id)) cats.splice(Math.max(0, cats.findIndex(c => c[0] === 'oth')), 0, [id, nm]); });
+    list.forEach(({ l }) => restoreLink(l)); deleted.forEach(u => undeleted.add(u)); deleted = []; trash = [];
+    $('#missOv').hidden = true; save(list.length + ' линк сэргээгдлээ');
+  });
   function render() { setTimeout(updMiss, 0);
     const term = q.toLowerCase();
     if (activeCat !== 'all' && !cats.some(c => c[0] === activeCat)) activeCat = 'all';
@@ -932,7 +1156,7 @@
     $('#edT').textContent = l ? 'Линк засах' : 'Линк нэмэх';
     $('#fUrl').value = l?.url || ''; $('#fName').value = l?.name || ''; $('#fCat').value = l?.cat || (activeCat !== 'all' ? activeCat : cats[0][0]);
     $('#fNote').value = l?.note || '';
-    if (l?.logo?.startsWith('data:')) { logoData = l.logo; $('#fLogoUrl').value = ''; } else $('#fLogoUrl').value = l?.logo || '';
+    if (l?.logo?.startsWith('data:')) { logoData = l.logo; $('#fLogoUrl').value = ''; } else $('#fLogoUrl').value = /google\.com\/s2\/favicons/.test(l?.logo || '') ? '' : (l?.logo || '');
     $('#edDel').hidden = !l; $('#edErr').textContent = ''; previewLogo();
     $('#edOv').hidden = false; $('#fUrl').focus();
   }
@@ -959,10 +1183,12 @@
     previewLogo();
   });
   $('#fUrl').addEventListener('input', previewLogo);
-  $('#fLogoSite').addEventListener('click', () => {
-    const icon = siteIcon($('#fUrl').value);
-    if (!icon) { $('#fLogoStatus').textContent = 'Эхлээд вебсайтын URL оруулна уу.'; return; }
-    logoData = ''; $('#fLogoUrl').value = icon; previewLogo();
+  $('#fLogoPaste').addEventListener('click', async () => {
+    try {
+      const t = $('#fLogoUrl').value.trim() || (await navigator.clipboard.readText()).trim();
+      if (!t) throw 0;
+      $('#fLogoUrl').value = t; $('#fLogoUrl').dispatchEvent(new Event('input'));
+    } catch (e) { $('#fLogoUrl').focus(); $('#fLogoStatus').textContent = 'Талбарт дараад Ctrl+V дарж буулгана уу.'; }
   });
   $('#fLogoClr').addEventListener('click', () => { logoData = ''; $('#fLogoUrl').value = ''; previewLogo(); });
   $('#fLogo').addEventListener('change', e => {
@@ -979,13 +1205,19 @@
     const logoIn = $('#fLogoUrl').value.trim();
     if (logoIn && !logoData && !safeLogo(logoIn)) { $('#edErr').textContent = 'Логоны хаяг https:// байх ёстой'; return; }
     const data = { url, name: $('#fName').value.trim().slice(0, 80), cat: $('#fCat').value, note: $('#fNote').value.trim().slice(0, 160), logo: logoData || safeLogo(logoIn) };
+    if (isDel(url)) { deleted = deleted.filter(u => u !== nurl(url)); undeleted.add(nurl(url)); }
     if (editing) Object.assign(editing, data);
     else links.push({ id: uid(), order: links.filter(l => l.cat === data.cat).length, ...data });
     $('#edOv').hidden = true; save(editing ? 'Засагдлаа' : 'Нэмэгдлээ');
   });
   $('#edDel').addEventListener('click', () => {
     if (!editing) return;
-    links = links.filter(l => l !== editing); $('#edOv').hidden = true; save('Устгагдлаа');
+    const du = nurl(editing.url);
+    links = links.filter(l => l !== editing && nurl(l.url) !== du);
+    if (!deleted.includes(du)) deleted.push(du); undeleted.delete(du);
+    trash = trash.filter(t => nurl(t.url) !== du);
+    trash.push({ ...editing, logo: String(editing.logo || '').length > 30000 ? '' : editing.logo }); trash = trash.slice(-300);
+    $('#edOv').hidden = true; save('Бүр мөсөн устгагдлаа');
   });
   $('#edCancel').addEventListener('click', () => $('#edOv').hidden = true);
 
@@ -1082,15 +1314,7 @@
     } catch (e) { $('#admErr').textContent = 'JSON алдаа: ' + e.message; }
   });
   $('#resetDefBtn').addEventListener('click', () => { if (!isFull) return; applyData(defaults(), true); $('#admOv').hidden = true; save('Анхдагч жагсаалт сэргээгдлээ'); });
-  $('#mergeDefBtn').addEventListener('click', () => {
-    if (!isFull) return;
-    DEF_CATS.forEach(([id, nm]) => { if (!cats.some(c => c[0] === id)) cats.splice(Math.max(0, cats.findIndex(c => c[0] === 'oth')), 0, [id, nm]); });
-    const have = new Set(links.map(l => l.url.replace(/\/+$/, '')));
-    const add = cleanLinks(defaults().links, cats.map(c => c[0])).filter(l => !have.has(l.url.replace(/\/+$/, '')));
-    if (!add.length) { $('#admErr').textContent = 'Дутуу линк алга'; return; }
-    add.forEach(l => { l.id = uid(); l.order = links.filter(x => x.cat === l.cat).length; links.push(l); });
-    $('#admOv').hidden = true; save(add.length + ' линк нэмэгдлээ');
-  });
+  $('#mergeDefBtn').addEventListener('click', openMiss);
   $('#admClose').addEventListener('click', () => $('#admOv').hidden = true);
   $('#admClose2').addEventListener('click', () => { pendingAdd = false; $('#admOv').hidden = true; });
 
@@ -1346,32 +1570,31 @@
   /* ---- Цаг агаар (Open-Meteo, түлхүүр шаардахгүй) ---- */
   const WMO = c => c === 0 ? ['☀️', 'Цэлмэг'] : c <= 2 ? ['🌤️', 'Багавтар үүлтэй'] : c === 3 ? ['☁️', 'Үүлэрхэг'] : c <= 48 ? ['🌫️', 'Манантай']
     : c <= 57 ? ['🌦️', 'Шиврээ бороо'] : c <= 67 ? ['🌧️', 'Бороо'] : c <= 77 ? ['🌨️', 'Цас'] : c <= 82 ? ['🌧️', 'Аадар бороо'] : c <= 86 ? ['❄️', 'Цасан шуурга'] : ['⛈️', 'Аянга цахилгаан'];
-  // 1) weather.gov.mn (албан ёсны, XML) — сайт хөтчөөс уншихыг (CORS) зөвшөөрвөл ашиглана
+  // 1) weather.gov.mn — сайт өөр домэйноос шууд уншихыг (CORS) хаадаг тул GitHub Actions 30 мин тутам wx.json болгон хадгална
+  const hm = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('mn-MN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Ulaanbaatar' }); };
+  const phIco = ph => /цас/i.test(ph) ? '🌨️' : /бороо/i.test(ph) ? '🌧️' : /манан/i.test(ph) ? '🌫️' : /Үүлэрхэг|Үүлшинэ/i.test(ph) ? '☁️' : /үүл/i.test(ph) ? '🌤️' : '☀️';
   async function loadGovWeather() {
-    const r = await fetch('https://weather.gov.mn/api/get/forecasts', { cache: 'no-store' });
+    const r = await fetch('wx.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw 0;
-    const doc = new DOMParser().parseFromString(await r.text(), 'text/xml');
-    const toks = []; (function walk(n) { for (const c of n.childNodes) { if (c.nodeType === 3) { const v = c.nodeValue.trim(); if (v) toks.push(v); } else walk(c); } })(doc);
-    const iUB = toks.findIndex(t => /Улаанбаатар/.test(t)); if (iUB < 0) throw 0;
-    const day = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-    const iD = toks.indexOf(day, iUB); if (iD < 0 || iD - iUB > 40) throw 0;
-    const nums = toks.slice(iD + 1, iD + 3).map(Number); if (nums.some(isNaN)) throw 0;
-    const ph = toks.slice(iD + 3, iD + 8).find(t => /[А-Яа-яӨөҮү]/.test(t)) || '';
-    const lo = Math.min(...nums), hi = Math.max(...nums), h = new Date().getHours();
-    const ico = /цас/i.test(ph) ? '🌨️' : /бороо/i.test(ph) ? '🌧️' : /Үүлэрхэг/i.test(ph) ? '☁️' : /үүл/i.test(ph) ? '🌤️' : '☀️';
-    $('#wIco').textContent = ico; $('#wTemp').textContent = (h >= 9 && h < 19 ? hi : lo) + '°C';
-    $('#wDesc').textContent = `УБ · ${ph || 'Цаг агаар'} · weather.gov.mn`;
-    $('#wRange').textContent = `Өдөр ${hi}° · Шөнө ${lo}°`;
+    const w = await r.json();
+    if (!w.now || !Number.isFinite(+w.now.t) || Date.now() - new Date(w.now.at || w.fetched) > 3 * 3600e3) throw 0; // 3 цагаас хуучин бол ашиглахгүй
+    const ph = w.today?.txt || w.now.txt || '';
+    $('#wIco').textContent = phIco(ph); $('#wTemp').textContent = Math.round(w.now.t) + '°C';
+    $('#wDesc').innerHTML = `УБ · ${esc(ph || 'Одоо')}${Number.isFinite(+w.now.feel) ? ' · Мэдрэгдэх ' + Math.round(w.now.feel) + '°' : ''}<br><b class="wsrc">✔ weather.gov.mn · ${hm(w.now.at)}</b>`;
+    const parts = [];
+    if (Number.isFinite(+w.today?.day)) parts.push(`Өнөөдөр өдөр ${w.today.day}°`);
+    if (Number.isFinite(+w.next?.night)) parts.push(`Шөнө ${w.next.night}°`);
+    $('#wRange').textContent = parts.join(' · ');
     $('#weather').hidden = false;
   }
   async function loadWeather() {
-    try { await loadGovWeather(); return; } catch { /* CORS эсвэл бүтэц өөр → Open-Meteo */ }
+    try { await loadGovWeather(); return; } catch { /* wx.json алга/хуучин → Open-Meteo (загвар, ойролцоо) */ }
     try {
-      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=47.92&longitude=106.92&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FUlaanbaatar&forecast_days=1');
+      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=47.918&longitude=106.848&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FUlaanbaatar&forecast_days=1');
       if (!r.ok) throw 0;
       const d = await r.json(), c = d.current, [ico, txt] = WMO(+c.weather_code);
       $('#wIco').textContent = ico; $('#wTemp').textContent = Math.round(c.temperature_2m) + '°C';
-      $('#wDesc').textContent = `УБ · ${txt} · 💨${Math.round(c.wind_speed_10m)} км/ц`;
+      $('#wDesc').innerHTML = `УБ · ${txt} · 💨${Math.round(c.wind_speed_10m)} км/ц<br><b class="wsrc alt">≈ Open-Meteo (загвар, албан бус)</b>`;
       $('#wRange').textContent = `↑ ${Math.round(d.daily.temperature_2m_max[0])}°  ↓ ${Math.round(d.daily.temperature_2m_min[0])}°`;
       $('#weather').hidden = false;
     } catch { /* сүлжээгүй үед нууна */ }
