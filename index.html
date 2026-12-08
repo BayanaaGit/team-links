@@ -233,6 +233,13 @@
     .al-add:not(.td-add) { grid-template-columns: minmax(120px, 1fr) 34px !important; }
     .al-add:not(.td-add) #alTime { grid-column: 1; grid-row: 1; } .al-add:not(.td-add) #alAddBtn { grid-column: 2; grid-row: 1; }
     .al-add:not(.td-add) #alLabel { grid-column: 1 / -1; grid-row: 2; }
+    .side .weather { width: 100%; box-sizing: border-box; margin-bottom: 10px; }
+    /* Лого + мэндчилгээг хуудасны яг голд */
+    header .wrap { margin-inline: auto !important; }
+    .top { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important; }
+    .hero-c { justify-content: center !important; }
+    .hero-main { width: auto !important; flex: 0 1 auto !important; min-width: min(420px, 40vw); text-align: center !important; }
+    .hero-main .today { justify-content: center !important; }
     .wsrc { font-size: 10.5px; font-weight: 600; color: light-dark(#0b7a50, #7fe0b5); }
     .wsrc.alt { color: var(--mute); }
     .miss-row { display: flex; gap: 6px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
@@ -943,6 +950,9 @@
     Object.entries(L.size && typeof L.size === 'object' ? L.size : {}).slice(0, 60).forEach(([k, v]) => { if (idOk(k)) out.size[k] = { w: cl(v?.w, 120, 1600), h: cl(v?.h, 40, 1600) }; });
     out.boxes = (Array.isArray(L.boxes) ? L.boxes : []).filter(b => b && idOk(b.id) && b.id.startsWith('c_')).slice(0, 30)
       .map(b => ({ id: b.id, title: String(b.title || '').slice(0, 60), text: String(b.text || '').slice(0, 3000) }));
+    // v2: цаг агаарын анхдагч байршил толгойноос → Тэмдэглэлийн дээр (нэг удаа шилжүүлнэ)
+    if (L.v !== 2 && out.zones.zH.includes('weather')) { out.zones.zH = out.zones.zH.filter(x => x !== 'weather'); out.zones.zR = ['weather', ...out.zones.zR.filter(x => x !== 'weather')]; }
+    out.v = 2;
     return out;
   }
   function linkify(t) {
@@ -957,7 +967,7 @@
     el._raw = c.text || '';
     return el;
   }
-  const LAY_DEF = { zL: ['tools', 'alarm'], zC: [], zR: ['notes'], zH: ['weather'] };
+  const LAY_DEF = { zL: ['tools', 'alarm'], zC: [], zR: ['weather', 'notes'], zH: [] };
   function applyLayout() {
     if (document.body.classList.contains('lay-edit')) return;
     const L = layout || {}, zones = { zL: $('#zL'), zC: $('#zC'), zR: $('#zR'), zH: $('#zH') };
