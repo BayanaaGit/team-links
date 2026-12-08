@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Хэрэгцээт линкүүд</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com https://api.open-meteo.com https://weather.gov.mn; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com https://raw.githubusercontent.com https://api.open-meteo.com https://weather.gov.mn; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -533,6 +533,15 @@
     header .rate-src { color: #ffffff !important; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
     header .quote { color: #e6f3ff !important; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
     header .today, header #today { color: #ffffff !important; }
+    /* ===== v36 Ангиллын гарчиг: ангилал бүр өөрийн өнгөтэй, доор нь өнгөт зураас ===== */
+    #list .group { --gc: #1e40af; }
+    #list .group.tax { --gc: #1565c0; } #list .group.int { --gc: #0e7490; } #list .group.law { --gc: #15803d; }
+    #list .group.ai { --gc: #4338ca; } #list .group.pub { --gc: #0f766e; } #list .group.favgrp { --gc: #2563eb; }
+    #list .gh { border-bottom: 2px solid transparent !important; border-image: linear-gradient(90deg, var(--gc), color-mix(in srgb, var(--gc) 25%, transparent) 60%, transparent) 1 !important; margin-bottom: 8px; }
+    #list .gh h2 { color: var(--gc) !important; font-size: 19px !important; letter-spacing: .01em; text-transform: none; }
+    #list .gh .dot { background: var(--gc) !important; }
+    #list .gh .cnt { background: color-mix(in srgb, var(--gc) 12%, transparent) !important; color: var(--gc) !important; font-weight: 700; }
+    @media (prefers-color-scheme: dark) { #list .gh h2, #list .gh .cnt { color: color-mix(in srgb, var(--gc) 55%, #fff) !important; } }
   </style>
 </head>
 <body>
@@ -874,6 +883,17 @@
         ];
 
   const $ = s => document.querySelector(s);
+  /* v37: repo-ийн JSON (feed/wx)-ийг 3 замаар татна: ./ → raw.githubusercontent → api.github.com. Алдаа гарвал аль URL нь бүтэлгүйтснийг err.tried-д */
+  async function repoJson(name) {
+    const t = Date.now(), urls = [name + '?t=' + t, 'https://raw.githubusercontent.com/BayanaaGit/team-links/main/' + name + '?t=' + t, 'https://api.github.com/repos/BayanaaGit/team-links/contents/' + name];
+    const tried = [];
+    for (const u of urls) {
+      try { const r = await fetch(u, { cache: 'no-store', headers: u.includes('api.github.com') ? { Accept: 'application/vnd.github.raw' } : {} });
+        if (r.ok) return await r.json(); tried.push(u.split('?')[0] + ' → HTTP ' + r.status);
+      } catch (e) { tried.push(u.split('?')[0] + ' → ' + (e && e.message || e)); }
+    }
+    const er = new Error('Failed to fetch'); er.tried = tried; console.warn('[repoJson]', name, tried); throw er;
+  }
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   const hue = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
@@ -1671,12 +1691,15 @@
     // 2) feed.json (GitHub Actions 30 мин тутам): ханш → тогтмол чипүүд, ТЕГ мэдээ + хугацаа → урсдаг мөр
     async function loadFeed() {
       try {
-        let f = null;
-        try { const r = await fetch('feed.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { f = await r.json(); if (f?.rates?.USD) localStorage.setItem('tl_feed', JSON.stringify(f)); } } catch {}
+        let f = null, why = '';
+        try { f = await repoJson('feed.json'); if (f?.rates?.USD) localStorage.setItem('tl_feed', JSON.stringify(f)); else why = 'feed.json-д ханш алга'; } catch (e) { why = String(e && e.message || e); window.__feedTried = e.tried || []; }
         if (!f?.rates?.USD) { setTimeout(loadFeed, 60e3); try { f = JSON.parse(localStorage.getItem('tl_feed') || 'null'); } catch {} } /* v34: татаж чадаагүй бол сүүлийн ханшийг харуулж, 1 мин дараа дахин оролдоно */
-        if (!f) return;
+        if (!f?.rates?.USD) { /* v36b: ханш татагдаагүй бол шалтгааныг харуулна */
+          $('#ratesRow').innerHTML = `<span class="rate-src" title="${esc((window.__feedTried || []).join('\n'))}">💱 Ханш татагдсангүй (${esc(why || 'тодорхойгүй')}${location.protocol === 'file:' ? ' — файлаар биш, сайтын хаягаар нээнэ үү' : ''})</span> <button type="button" class="rate rate-retry">↻ Дахин</button>`;
+          $('#ratesRow').hidden = false; $('#ratesRow .rate-retry').onclick = loadFeed; return;
+        }
         const fmt = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        const ra = f.rates;
+        const ra = f.rates; console.info('[feed] ханш', ra.date, ra.USD);
         if (ra && ra.USD) {
           const chip = (code, nm, v, p) => {
             const d = p ? v - p : 0, cls = d > 0 ? 'up' : d < 0 ? 'dn' : '';
@@ -2113,9 +2136,7 @@
   const hm = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('mn-MN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Ulaanbaatar' }); };
   const phIco = ph => /цас/i.test(ph) ? '🌨️' : /бороо/i.test(ph) ? '🌧️' : /манан/i.test(ph) ? '🌫️' : /Үүлэрхэг|Үүлшинэ/i.test(ph) ? '☁️' : /үүл/i.test(ph) ? '🌤️' : '☀️';
   async function loadGovWeather() {
-    const r = await fetch('wx.json?t=' + Date.now(), { cache: 'no-store' });
-    if (!r.ok) throw 0;
-    const w = await r.json();
+    const w = await repoJson('wx.json');
     if (!w.now || !Number.isFinite(+w.now.t) || Date.now() - new Date(w.now.at || w.fetched) > 3 * 3600e3) throw 0; // 3 цагаас хуучин бол ашиглахгүй
     const ph = w.today?.txt || w.now.txt || '';
     $('#wIco').textContent = phIco(ph); $('#wTemp').textContent = Math.round(w.now.t) + '°C';
