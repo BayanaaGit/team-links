@@ -174,6 +174,14 @@
     .quote.feed { font-style: normal; color: light-dark(#1d4ed8, #8fb4ff); }
     .quote.feed.warn { color: light-dark(#0b7a50, #7fe0b5); font-weight: 700; }
     .quote a { color: inherit; text-decoration: none; } .quote a:hover { text-decoration: underline; }
+    /* Урсдаг мөр: лого+мэндчилгээний доор, толгойн бүтэн өргөнөөр (лого хөдлөхгүй) */
+    .top > .quote-row, .top > .rates-row { grid-column: 1 / -1; text-align: center; margin-top: 0; min-width: 0; }
+    .top > .rates-row { grid-row: 2; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 8px; font-size: 13px; }
+    .top > .news-row { grid-row: 3; } .top > .aph-row { grid-row: 4; }
+    .rates-row[hidden], .news-row[hidden] { display: none !important; }
+    .rate-src { color: var(--mute); text-decoration: none; font-weight: 600; } .rate-src:hover { text-decoration: underline; }
+    .rate { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: light-dark(rgba(255,255,255,.75), rgba(255,255,255,.05)); white-space: nowrap; }
+    .rate i { font-style: normal; font-size: 11.5px; } .rate.up i { color: light-dark(#0b7a50, #7fe0b5); } .rate.dn i { color: light-dark(#c62828, #ff8a80); }
     .quote-wrap:hover .quote.run { animation-play-state: paused; }
     .quote.run { animation: marquee var(--dur, 14s) linear both; }
     @keyframes marquee { from { transform: translateX(var(--from, 0)); } to { transform: translateX(var(--to, 0)); } }
@@ -450,9 +458,11 @@
         <div class="hero-main">
         <div class="greet" id="greet">Өдрийн мэнд!</div>
         <div class="today"><span id="today"></span><span class="clock" id="clock" aria-label="Цаг"></span></div>
-        <div class="quote-wrap"><div class="quote" id="quote" aria-live="polite">Ажлын өндөр амжилт хүсье</div></div>
         </div>
       </div>
+      <div class="rates-row" id="ratesRow" hidden></div>
+      <div class="quote-wrap quote-row news-row" id="newsWrap" hidden><div class="quote feed" id="news" aria-live="polite"></div></div>
+      <div class="quote-wrap quote-row aph-row"><div class="quote" id="quote">Ажлын өндөр амжилт хүсье</div></div>
       <div class="w-slot zone" id="zH">
         <a class="weather box" data-box="weather" id="weather" href="https://weather.gov.mn/" target="_blank" rel="noopener noreferrer" title="Дэлгэрэнгүй: weather.gov.mn" hidden>
           <span class="w-ico" id="wIco">⛅</span>
@@ -1357,43 +1367,57 @@
   (function hero() {
     const h = new Date().getHours();
     $('#greet').textContent = h < 11 ? 'Өглөөний мэнд!' : h < 18 ? 'Өдрийн мэнд!' : 'Оройн мэнд!';
-    let i = Math.floor(Math.random() * APHORISMS.length), k = 0, fi = 0, feedItems = [];
-    // feed.json (GitHub Actions 30 мин тутам): Монголбанкны ханш, ТЕГ-ын мэдээ, татварын хугацаа
+    // Урсгагч: урт бол баруунаас зүүн тийш урсана, богино бол 8 сек харуулна
+    function ticker(el, next) {
+      const box = el.parentElement;
+      const show = () => {
+        el.classList.remove('in', 'run', 'warn'); void el.offsetWidth;
+        if (!next(el)) { setTimeout(show, 5000); return; }
+        const over = el.scrollWidth - box.clientWidth;
+        if (over > 0 && getComputedStyle(el).whiteSpace === 'nowrap' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          el.style.setProperty('--from', box.clientWidth / 2 + 'px'); el.style.setProperty('--to', -(over + box.clientWidth / 2) + 'px');
+          const sec = Math.max(8, (el.scrollWidth + box.clientWidth) / 90); el.style.setProperty('--dur', sec + 's');
+          el.classList.add('run'); setTimeout(show, sec * 1000 + 600);
+        } else { el.classList.add('in'); setTimeout(show, 8000); }
+      };
+      show();
+    }
+    // 1) Ишлэл — тусдаа мөр
+    let i = Math.floor(Math.random() * APHORISMS.length);
+    ticker($('#quote'), el => { el.textContent = APHORISMS[i]; i = (i + 1) % APHORISMS.length; return true; });
+    // 2) feed.json (GitHub Actions 30 мин тутам): ханш → тогтмол чипүүд, ТЕГ мэдээ + хугацаа → урсдаг мөр
+    let fi = 0, newsItems = [];
     async function loadFeed() {
       try {
         const r = await fetch('feed.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
-        const f = await r.json(), items = [], fmt = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        const arrow = (a, b) => !b || a === b ? '' : a > b ? '▲' : '▼';
+        const f = await r.json(), fmt = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         const ra = f.rates;
-        if (ra && ra.USD) items.push({ t: `💱 Монголбанкны ханш ${ra.date.slice(5).replace('-', '/')}: $ ${fmt(ra.USD)}${arrow(ra.USD, ra.prev?.USD)} · ¥ ${fmt(ra.CNY)}${arrow(ra.CNY, ra.prev?.CNY)} · ₽ ${fmt(ra.RUB)}${arrow(ra.RUB, ra.prev?.RUB)}`, u: 'https://www.mongolbank.mn/mn/currency-rates' });
-        const today = new Date(); today.setHours(0, 0, 0, 0);
+        if (ra && ra.USD) {
+          const chip = (code, nm, v, p) => {
+            const d = p ? v - p : 0, cls = d > 0 ? 'up' : d < 0 ? 'dn' : '';
+            return `<span class="rate ${cls}" title="Өмнөх: ${p ? fmt(p) + '₮' : '—'}"><b>1 ${code}</b> (${nm}) = <b>${fmt(v)}₮</b>${d ? ` <i>${d > 0 ? '▲' : '▼'}${fmt(Math.abs(d))}</i>` : ''}</span>`;
+          };
+          $('#ratesRow').innerHTML = `<a class="rate-src" href="https://www.mongolbank.mn/mn/currency-rates" target="_blank" rel="noopener noreferrer">💱 Монголбанкны ${esc(ra.date.slice(5).replace('-', '/'))}-ны ханшаар:</a>`
+            + chip('USD', 'ам.доллар', ra.USD, ra.prev?.USD) + chip('CNY', 'юань', ra.CNY, ra.prev?.CNY) + chip('RUB', 'рубль', ra.RUB, ra.prev?.RUB);
+          $('#ratesRow').hidden = false;
+        }
+        const items = [], today = new Date(); today.setHours(0, 0, 0, 0);
         (f.cal || []).forEach(c => {
           let y = today.getFullYear(), e = new Date(`${y}-${c.e}T00:00:00`); if (e < today) e = new Date(`${++y}-${c.e}T00:00:00`);
           const sd = new Date(`${c.s > c.e ? y - 1 : y}-${c.s}T00:00:00`), left = Math.round((e - today) / 864e5);
           if (left <= 10 && today >= new Date(sd - 3 * 864e5)) items.push({ t: `⏰ ${c.t} — ${c.e.replace('-', '/')} хүртэл (${left ? left + ' хоног үлдлээ' : 'өнөөдөр эцсийн өдөр'})`, u: 'https://mta.gov.mn/tax-calendar', w: 1 });
         });
         (f.news || []).slice(0, 5).forEach(n => items.push({ t: `📰 ТЕГ: ${n.t}${n.d ? ' (' + n.d.slice(5).replace('-', '/') + ')' : ''}`, u: 'https://mta.gov.mn/news/detail/' + encodeURIComponent(n.id) }));
-        feedItems = items;
+        newsItems = items; $('#newsWrap').hidden = !items.length;
       } catch {}
     }
     loadFeed(); setInterval(loadFeed, 30 * 60 * 1000);
-    const show = () => {
-      const el = $('#quote'), box = el.parentElement;
-      el.classList.remove('in', 'run', 'feed', 'warn'); void el.offsetWidth;
-      // Мэдээ ↔ ишлэл ээлжилнэ
-      if (feedItems.length && k++ % 2 === 0) {
-        const it = feedItems[fi++ % feedItems.length];
-        el.innerHTML = `<a href="${esc(it.u)}" target="_blank" rel="noopener noreferrer">${esc(it.t)}</a>`; el.classList.add('feed'); if (it.w) el.classList.add('warn');
-      } else { el.textContent = APHORISMS[i]; i = (i + 1) % APHORISMS.length; }
-      const over = el.scrollWidth - box.clientWidth;
-      if (over > 0 && getComputedStyle(el).whiteSpace === 'nowrap' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        // урт ишлэл: баруунаас зүүн тийш урсана
-        el.style.setProperty('--from', box.clientWidth / 2 + 'px'); el.style.setProperty('--to', -(over + box.clientWidth / 2) + 'px');
-        const sec = Math.max(8, (el.scrollWidth + box.clientWidth) / 90); el.style.setProperty('--dur', sec + 's');
-        el.classList.add('run'); setTimeout(show, sec * 1000 + 600);
-      } else { el.classList.add('in'); setTimeout(show, 8000); }
-    };
-    show();
+    ticker($('#news'), el => {
+      if (!newsItems.length) return false;
+      const it = newsItems[fi++ % newsItems.length];
+      el.innerHTML = `<a href="${esc(it.u)}" target="_blank" rel="noopener noreferrer">${esc(it.t)}</a>`; if (it.w) el.classList.add('warn');
+      return true;
+    });
     const DAYS = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'];
     const tick = () => {
       const d = new Date(), p = n => String(n).padStart(2, '0');
