@@ -193,9 +193,10 @@
     #hdrSnow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
     header > .wrap { position: relative; z-index: 1; }
     @media (prefers-reduced-motion: reduce) { #hdrSnow { display: none; } }
-    .clock-box { --bc: #0891b2; text-align: center; }
-    .clock-box .clock { font: 800 clamp(26px, 2.4vw, 34px)/1.1 ui-monospace, SFMono-Regular, Menlo, monospace !important; letter-spacing: .04em;
-      background: linear-gradient(90deg, #1565c0, #0891b2, #16a34a); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 4px 0; }
+    .clock-box { --bc: #0891b2; text-align: center; padding: 5px 18px !important; }
+    .side .clock-box:not([style*="width"]) { justify-self: center; width: fit-content; min-width: 60%; }
+    .clock-box .clock { font: 800 clamp(20px, 1.8vw, 26px)/1 ui-monospace, SFMono-Regular, Menlo, monospace !important; letter-spacing: .03em;
+      background: linear-gradient(90deg, #1565c0, #0891b2, #16a34a); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 2px 0; }
     .rate { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: light-dark(rgba(255,255,255,.75), rgba(255,255,255,.05)); white-space: nowrap; }
     .rate i { font-style: normal; font-size: 11.5px; } .rate.up i { color: light-dark(#0b7a50, #7fe0b5); } .rate.dn i { color: light-dark(#c62828, #ff8a80); }
     .quote-wrap:hover .quote.run { animation-play-state: paused; }
