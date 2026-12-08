@@ -12,33 +12,35 @@
   <style>
     :root {
       color-scheme: light dark;
-      --acc-l: #c8371e;
-      --acc-d: #ff765b;
+      --acc-l: #1565c0;
+      --acc-d: #6ab0ff;
       --accent: light-dark(var(--acc-l), var(--acc-d));
       --accent-soft: light-dark(color-mix(in srgb, var(--acc-l) 11%, transparent), color-mix(in srgb, var(--acc-d) 15%, transparent));
-      --bg: light-dark(#f2f0ec, #121110);
-      --panel: light-dark(#ffffff, #1c1a18);
-      --panel-2: light-dark(#faf9f7, #24211e);
-      --ink: light-dark(#151311, #f3efe9);
-      --mute: light-dark(#5e5850, #a7a095);
-      --line: light-dark(#e3dfd7, #2f2b26);
-      --line-strong: light-dark(#cdc7bc, #423c35);
-      --chip: light-dark(#f1efeb, #262320);
+      --bg: light-dark(#f4f8fc, #0e141b);
+      --panel: light-dark(#ffffff, #151d27);
+      --panel-2: light-dark(#f6fafd, #1b2531);
+      --ink: light-dark(#0f2438, #e8f1fa);
+      --mute: light-dark(#4f6478, #98abbf);
+      --line: light-dark(#dde8f2, #253344);
+      --line-strong: light-dark(#bcd2e6, #34485e);
+      --chip: light-dark(#eaf3fb, #1d2a38);
       --ok: light-dark(#157a46, #4fd18b);
       --ok-soft: light-dark(rgba(21, 122, 70, .1), rgba(79, 209, 139, .14));
       --warn: #d99300;
       --r-sm: 8px;
       --r-md: 12px;
       --r-lg: 16px;
-      --shadow-sm: 0 1px 2px rgba(16, 14, 12, .04), 0 4px 12px -6px rgba(16, 14, 12, .12);
-      --shadow-md: 0 8px 24px -8px rgba(16, 14, 12, .18), 0 2px 6px rgba(16, 14, 12, .06);
+      --shadow-sm: 0 1px 2px rgba(15, 60, 110, .05), 0 6px 16px -8px rgba(20, 80, 140, .2);
+      --shadow-md: 0 12px 28px -10px rgba(20, 90, 160, .28), 0 2px 6px rgba(15, 60, 110, .08);
       --shadow-drag: 0 22px 44px -10px rgba(0, 0, 0, .38), 0 4px 12px rgba(0, 0, 0, .14);
     }
     * { box-sizing: border-box; min-width: 0; }
     html, body { margin: 0; }
     [hidden] { display: none !important; }
     body {
-      background: var(--bg);
+      background: radial-gradient(1200px 600px at 10% -10%, light-dark(rgba(120, 190, 255, .28), rgba(60, 140, 255, .1)), transparent 60%),
+                  radial-gradient(900px 500px at 110% 10%, light-dark(rgba(110, 220, 170, .22), rgba(40, 180, 120, .08)), transparent 60%), var(--bg);
+      background-attachment: fixed;
       color: var(--ink);
       font: 15px/1.55 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow-x: clip;
@@ -46,15 +48,24 @@
     }
     body.dragging { user-select: none; -webkit-user-select: none; cursor: grabbing; }
     .pad { padding-left: max(4vw, 16px); padding-right: max(4vw, 16px); }
-    .wrap { max-width: 1080px; margin: 0 auto; }
+    .wrap { max-width: 1320px; margin: 0 auto; }
 
     header {
       position: sticky; top: 0; z-index: 25;
-      background: light-dark(rgba(255, 255, 255, .88), rgba(28, 26, 24, .88));
+      background: light-dark(rgba(255, 255, 255, .88), rgba(21, 29, 39, .88));
       backdrop-filter: blur(14px) saturate(140%);
       border-bottom: 1px solid var(--line);
     }
-    .top { display: flex; align-items: center; gap: 14px 20px; flex-wrap: wrap; padding-block: 14px 10px; }
+    .top { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 2.2fr) minmax(40px, .6fr); align-items: center; gap: 12px 20px; padding-block: 12px 10px; }
+    .left { display: grid; gap: 6px; justify-items: start; }
+    .right { display: flex; justify-content: flex-end; }
+    .hero-c { text-align: center; min-width: 0; }
+    .today { display: flex; justify-content: center; align-items: baseline; gap: 12px; flex-wrap: wrap; font-size: 14px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+    .quote-wrap { overflow: hidden; margin-top: 4px; }
+    .quote { white-space: nowrap; display: inline-block; }
+    .brand-l { display: flex; align-items: center; }
+    .brand-l .hero-logo { height: 78px; max-width: 100%; object-fit: contain; padding: 0; background: transparent; border-radius: 0; }
+    @media (max-width: 900px) { .top { grid-template-columns: 1fr; } .spacer { display: none; } .brand-l { justify-content: center; } .brand-l .hero-logo { height: 56px; } .quote { white-space: normal; } }
     .brand { display: flex; align-items: center; gap: 13px; margin-right: auto; }
     .logo-mark {
       width: 44px; height: 44px; border-radius: 13px;
@@ -116,22 +127,22 @@
     .gh { display: flex; align-items: center; gap: 10px; padding: 0 4px 10px; }
     .gh .dot { width: 10px; height: 10px; border-radius: 3px; background: var(--mute); flex: none; }
     .group.tax .gh .dot { background: var(--accent); }
-    .group.int .gh .dot { background: #0a66c2; }
-    .group.law .gh .dot { background: #157a46; }
-    .group.ai  .gh .dot { background: #7c3aed; }
+    .group.int .gh .dot { background: #0891b2; }
+    .group.law .gh .dot { background: #16a34a; }
+    .group.ai  .gh .dot { background: #3b82f6; }
     .gh h2 { font-size: 16.5px; font-weight: 700; margin: 0; letter-spacing: -.015em; }
     .group.tax .gh h2 { color: var(--accent); }
     .gh .cnt { font-size: 12px; font-weight: 600; color: var(--mute); background: var(--chip); padding: 1px 8px; border-radius: 999px; }
     .group.drop-target > ul { outline: 2px dashed var(--accent); outline-offset: 6px; border-radius: var(--r-lg); background: var(--accent-soft); }
 
-    ul.link-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-height: 12px; }
+    ul.link-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; min-height: 12px; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
     .row {
       display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 10px;
       padding: 10px 12px 10px 6px; background: var(--panel); border: 1px solid var(--line);
       border-radius: var(--r-md); box-shadow: var(--shadow-sm);
       transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
     }
-    .row:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); border-color: var(--line-strong); }
+    .row:hover { background: light-dark(#f7fbff, #1a2533); transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--line-strong); }
     .group.tax .row { border-left: 3.5px solid var(--accent); }
     .row.dragging { transform: scale(1.02) !important; box-shadow: var(--shadow-drag) !important; border-color: var(--accent); z-index: 40; position: relative; transition: none !important; }
     .grip { cursor: grab; touch-action: none; min-width: 28px !important; padding: 8px 4px !important; color: color-mix(in srgb, var(--mute) 65%, transparent); border: 0; background: transparent; }
@@ -143,10 +154,28 @@
       display: grid; place-items: center; font-weight: 800; font-size: 16px; flex: none; color: #fff;
       background: linear-gradient(145deg, hsl(var(--h) 64% 50%), hsl(calc(var(--h) + 24) 62% 37%));
     }
-    .badge img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 4px; }
+    .badge img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #fff; padding: 0; }
     .txt { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
     .nm { font-size: 13.5px; color: var(--mute); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .nm strong { font-size: 15px; color: var(--ink); font-weight: 700; }
+    .nm strong { font-size: 16.5px; color: var(--ink); font-weight: 800; letter-spacing: -.01em; }
+    .row .badge { width: 66px; height: 66px; border-radius: 14px; font-size: 24px; box-shadow: 0 0 0 1px var(--line); }
+    .row { padding: 14px 10px 14px 6px; min-height: 86px; }
+    .nm { flex-direction: column; align-items: flex-start; gap: 3px !important; }
+    .gh h2 { font-size: 18px !important; font-weight: 800 !important; }
+    .hero { display: flex; align-items: center; gap: 18px; padding: 16px 20px; margin-bottom: 16px; border-radius: var(--r-lg);
+      background: linear-gradient(115deg, light-dark(#dcecff, #13304d) 0%, light-dark(#e3f7ef, #133a2e) 55%, light-dark(#ffffff, #151d27) 100%); border: 1px solid var(--line); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .hero-logo { height: 54px; width: auto; flex: none; background: #fff; border-radius: 12px; padding: 6px; }
+    .hero-txt { min-width: 0; flex: 1; }
+    .clock { font: 800 clamp(16px, 1.6vw, 20px)/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); font-variant-numeric: tabular-nums; flex: none; }
+    .greet { font-size: clamp(20px, 2.4vw, 28px); font-weight: 800; background: linear-gradient(90deg, #1565c0, #0891b2, #16a34a, #1565c0); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; }
+    .quote { font-size: 15px; font-weight: 600; font-style: italic; color: light-dark(#15803d, #5fd394); margin-top: 4px; }
+    .quote.in { animation: slidein .7s ease both; }
+    .quote.run { animation: marquee var(--dur, 14s) linear both; }
+    @keyframes marquee { from { transform: translateX(var(--from, 0)); } to { transform: translateX(var(--to, 0)); } }
+    @keyframes shine { to { background-position: 300% 0; } }
+    @keyframes slidein { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .greet, .quote.in { animation: none; } }
+    @media (max-width: 640px) { .hero-logo { height: 44px; } .quote { font-size: 13.5px; } }
     .main:hover strong { color: var(--accent); }
     .url { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--mute); }
     .url b { color: color-mix(in srgb, var(--ink) 82%, var(--mute)); font-weight: 600; }
@@ -196,6 +225,29 @@
     .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--panel); padding: 10px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 500; z-index: 90; box-shadow: var(--shadow-md); }
     .empty { background: var(--panel); border: 1px dashed var(--line-strong); border-radius: var(--r-lg); padding: 34px 20px; text-align: center; color: var(--mute); }
     @media (max-width: 640px) { .two { grid-template-columns: 1fr; } .tools .lbl { display: none; } }
+
+    /* ---- Зүүн талын жагсаалт ---- */
+    .layout { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 22px; align-items: start; }
+    .side { position: sticky; top: calc(var(--hh, 150px) + 16px); display: grid; gap: 10px; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
+    .side-list { display: grid !important; gap: 6px; }
+    .side-list button { width: 100%; justify-content: flex-start; }
+    .side .sub { justify-content: flex-start; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .side { position: static; } .side-list { display: flex !important; flex-wrap: wrap; } .side-list button { width: auto; } }
+
+    /* ---- Дүүрэн карт: лого бүх өндрөөр, бага зай ---- */
+    ul.link-list { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+    .row { position: relative; grid-template-columns: minmax(0, 1fr); padding: 0; min-height: 92px; overflow: hidden; gap: 0; }
+    .row > span:first-child { display: none; }
+    .row .main { align-items: stretch; gap: 0; padding: 0; height: 100%; }
+    .row .badge { width: 92px; height: auto; min-height: 92px; align-self: stretch; border-radius: 0; box-shadow: none; border-right: 1px solid var(--line); font-size: 30px; }
+    .row .txt { padding: 10px 12px; justify-content: center; }
+    .row .nm strong { font-size: 17.5px; line-height: 1.2; }
+    .row .tag { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row .grip, .row .acts { position: absolute; top: 4px; opacity: .35; transition: opacity .15s; }
+    .row .grip { right: 34px; min-height: 26px !important; }
+    .row .acts { right: 4px; }
+    .row .ib { min-height: 26px; min-width: 26px; padding: 3px; }
+    .row:hover .grip, .row:hover .acts, .row:focus-within .acts { opacity: 1; }
   </style>
 </head>
 <body>
@@ -203,22 +255,15 @@
 <header class="pad">
   <div class="wrap">
     <div class="top">
-      <div class="brand">
-        <div class="logo-mark">ТЛ</div>
-        <div>
-          <h1>Хэрэгцээт линкүүд</h1>
-          <div class="sub">
-            <span id="modeBadge" class="mode-pill local">Ачаалж байна…</span>
-            <span id="roleBadge" class="role-pill">Үзэгч</span>
-          </div>
-        </div>
+      <div class="brand-l">
+        <img class="hero-logo" src="https://nta.mn/assets/client/img/logo.png" alt="Татварын алба" referrerpolicy="no-referrer" onerror="this.remove()">
       </div>
-      <div class="tools" id="appTools">
-        <button id="syncBtn" title="Gist-ээс татах / шинэчлэх">↻ <span class="lbl">Шинэчлэх</span></button>
-        <button id="adminBtn" title="Админ тохиргоо">⚙️ <span class="lbl">Админ</span></button>
-        <button id="addBtn" class="primary" hidden>+ <span>Линк нэмэх</span></button>
-        <button id="logoutBtn" title="Админ горимоос гарах (token-оо энэ хөтчөөс устгана)" hidden>Гарах</button>
+      <div class="hero-c">
+        <div class="greet" id="greet">Өдрийн мэнд!</div>
+        <div class="today"><span id="today"></span><span class="clock" id="clock" aria-label="Цаг"></span></div>
+        <div class="quote-wrap"><div class="quote" id="quote" aria-live="polite">Ажлын өндөр амжилт хүсье</div></div>
       </div>
+      <div class="spacer"></div>
     </div>
     <div class="bar" id="filterBar">
       <label class="search">
@@ -231,13 +276,27 @@
 </header>
 
 <main class="pad">
-  <div class="wrap" id="mainWrap">
+ <div class="wrap layout">
+        <aside class="side" aria-label="Үйлдлүүд">
+          <div class="tools side-list" id="appTools">
+            <button id="syncBtn" title="Gist-ээс татах / шинэчлэх">↻ <span class="lbl">Шинэчлэх</span></button>
+            <button id="adminBtn" title="Админ тохиргоо">⚙️ <span class="lbl">Админ</span></button>
+            <button id="addBtn" class="primary">+ <span>Линк нэмэх</span></button>
+            <button id="logoutBtn" title="Админ горимоос гарах" hidden>Гарах</button>
+          </div>
+          <div class="sub">
+            <span id="modeBadge" class="mode-pill local">Ачаалж байна…</span>
+            <span id="roleBadge" class="role-pill">Үзэгч</span>
+          </div>
+        </aside>
+  <div id="mainWrap">
     <div class="info-bar">
       <span id="modeHint">Орон нутгийн горим: өөрчлөлт энэ хөтөч дээр хадгалагдана.</span>
       <span id="totalCount"></span>
     </div>
     <div id="list"></div>
   </div>
+ </div>
 </main>
 
 <!-- Add / Edit Link Modal -->
@@ -323,7 +382,8 @@
       <h4>Нөөц JSON (Экспорт / Импорт)</h4>
       <textarea id="jsonBox" spellcheck="false" placeholder="Экспорт дарвал энд JSON гарна эсвэл JSON буулгаж Импортлоно"></textarea>
       <div class="dbar">
-        <button type="button" class="danger grow full-only" id="resetDefBtn">Анхдагч жагсаалт</button>
+        <button type="button" class="grow full-only" id="mergeDefBtn" title="Анхдагч жагсаалтаас одоо байхгүй линкүүдийг нэмнэ">+ Дутуу линк нэмэх</button>
+        <button type="button" class="danger full-only" id="resetDefBtn">Анхдагч жагсаалт</button>
         <button type="button" id="expJsonBtn">Экспорт</button>
         <button type="button" id="impJsonBtn" class="full-only">Импортлох</button>
       </div>
@@ -364,8 +424,44 @@
     ['law', 'OpenData', 'https://opendata.burtgel.gov.mn/les', 'Улсын бүртгэлийн нээлттэй өгөгдөл', 'https://cdn.greensoft.mn/uploads/users/1277/images/bbf17a8946764de1cf2858becc9d48a04f242812.png'],
     ['ai', 'Grok AI', 'https://grok.com/', 'xAI туслах', 'https://cdn.analyticsvidhya.com/wp-content/uploads/2024/03/Elon-Musk-plans-to-take-xAI-chatbot-Grok-open-source-80-3.jpg'],
     ['ai', 'ChatGPT', 'https://chat.chatbotapp.ai/', 'OpenAI чат туслах', 'https://www.gameslocalizationschool.com/wp-content/uploads/2023/02/image-of-hand-holding-an-ai-face-looking-at-the-words-chatgpt-openai.webp'],
-    ['ai', 'DeepSeek', 'https://chat.deepseek.com/', 'DeepSeek загвар', 'https://etimg.etb2bimg.com/photo/118009223.cms']
+    ['ai', 'DeepSeek', 'https://chat.deepseek.com/', 'DeepSeek загвар', 'https://etimg.etb2bimg.com/photo/118009223.cms'],
+    ['ai', 'Monica AI', 'https://monica.im/home/chat/Monica/monica', 'AI туслах', 'https://www.productpedia.io/wp-content/uploads/2024/03/monica-ai.jpg'],
+    ['ai', 'DeepL Translator', 'https://www.deepl.com/en/translator', 'Орчуулга', ''],
+    ['int', 'Цахим сургалт', 'https://e-learning.mta.mn/#/lms/participant', 'МТА-ийн цахим сургалт', ''],
+    ['int', 'Google Sheet (Линк)', 'https://docs.google.com/spreadsheets/d/1G4VL2-qfxNqaUyiy5WfGJDDZM3NjHUgTzZqCO5bGO1I/edit?gid=0#gid=0', 'Дундын хүснэгт', '']
   ];
+
+  const APHORISMS = [
+            "Чингис хаан: Давшгүй даваа бий гэнэм, Хэрхэн давах хэмээн бүү сэтгэ, Давъя хэмээн сэтгэвээс давагдъюу.",
+            "Альберт Эйнштейн: Амьдрал бол дуураймал, харин бид бүтээх хэрэгтэй.",
+            "Марк Твен: Амжилт бол зөвшөөрөлтэй амьдрал юм.",
+            "Уинстон Черчилль: Амжилт нь шантралгүй тууштай байхыг шаарддаг.",
+            "Винс Ломбарди: Амжилт бол хоорондоо зөрчилдөхгүй ажиллах явдал юм.",
+            "Томас Эдисон: Амжилт нь зүтгэл, тэвчээрийн үр дүн юм.",
+            "Конфуц: Амжилт бол хүн бүрийн хувийн ачаалал бөгөөд нэг нь бусдад хамааралтай байдаг.",
+            "Майкл Жордан: Амжилт бол тогтмол байдал, өөрчлөлтөд тохирсон үүрэг юм.",
+            "Арнольд Шварценеггер: Амжилт бол зүрх сэтгэл, хүсэл зориг, хүч чадлын нийлбэр юм.",
+            "Стив Жобс: Амжилт бол өөрийнхөө төлөө хийх зүйлээ хайж олох явдал юм.",
+            "Фредерик Дуглас: Амжилт бол тэвчээр, хүч, зоригтой хүний үр дүн юм.",
+            "Леонардо да Винчи: Амжилт бол хүсэл, тэвчээрийн үр дүн юм.",
+            "Опра Уинфри: Амжилт бол хүн өөртөө итгэх итгэлээс эхэлдэг.",
+            "Альберт Эйнштэйн: Ямар ч тэнэг мэдэж чадна. Гол нь ухаарч ойлгох хэрэгтэй.",
+            "Мартин Лютер Кинг: Боловсролын үүрэг нь хүнд гүнзгий бодохыг заах, шүүмжит сэтгэлгээг суулгах явдал. Мэдлэг дээр нэмэх нь хүмүүжил - Энэ л жинхэнэ боловсролын зорилго юм.",
+            "Бямбын Ринчен: Залуудаа махаа идвэл өтөлсөн хойноо шөл ууна.",
+            "Аристотль: Хэрвээ чи аливаа нэг юмыг ойлгохыг хүсэж байвал эхлэлийг нь, дараа нь өсөлт хөгжлийг нь ажигла.",
+            "Роберт Фрост: Боловсрол гэдэг бол юуг ч гэсэн тэвчээр алдалгүй, өөртөө итгэх итгэлээ алдалгүй сонсох чадвар юм.",
+            "Кюнтин Тарантино: Хүмүүс надад кино урлагийн сургуульд явсан уу гэж асуух үед би 'Үгүй ээ, кинонд л их явсан даа' гэдэг.",
+            "Алвин Тоффлер: 21-р зуунд бичиг үсэггүй хүн гэж уншиж бичиж чаддаггүй хүнийг биш, харин сурч чаддаггүй, сурснаа орхиж чаддаггүй, дахин сурч чаддаггүй хүнийг хэлнэ.",
+            "Айзак Асимов: Өөрийгөө хөгжүүлэх нь боловсролын цорын ганц хэлбэр гэдэгт би бат итгэдэг.",
+            "Абигайл Адамс: Хүн хэзээ ч юмыг санаандгүйгээр сурдаггүй. Аливааг сурахын тулд тэмүүлж, хичээнгүйлэх ёстой.",
+            "Роберт Орбен: Хэрвээ чи боловсролыг үнэтэй гэж бодож байгаа бол харанхуй чигээрээ үлдэхгүй юу.",
+            "Жидду Кришамурти: Бусадтай өрсөлдөхөө зогсоосон үед хүн жинхэнээсээ сурч эхэлдэг.",
+            "Фил Коллинс: Суралцсанаар та заах болно, зааснаар та суралцах болно.",
+            "Лил Вэйн: Давталт гэдэг бол сурахын 'эцэг' нь.",
+            "Бэнжамин Франклин: Надад хэлбэл би мартана, Надад заавал би санана, Надаар хийлгэвэл би сурна.",
+            "Линдсэй Колович: Суралцах гал эрмэлзэлтэй л болчих. Тэгвэл чи өсөж хөгжихөө хэзээ ч зогсоохгүй.",
+            "Элисабет Кублер-Росс: Амьдралын хичээлүүдэд суралцах нь таны амьдралыг төгс болгохгүй. Харин амьдрал ямар байх учиртайг ойлгож харж чаддаг болно."
+        ];
 
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -521,7 +617,6 @@
   }
 
   function setMode() {
-    $('#addBtn').hidden = !isAdmin;
     $('#logoutBtn').hidden = !isAdmin;
     const rb = $('#roleBadge');
     rb.textContent = isAdmin ? `${isFull ? 'Админ' : 'Гишүүн'} · ${who}` : 'Үзэгч'; rb.className = 'role-pill' + (isAdmin ? ' admin' : '');
@@ -543,7 +638,7 @@
     let host = ''; try { host = new URL(l.url).hostname; } catch {}
     const letter = esc((l.name || host).trim().charAt(0).toUpperCase());
     const src = l.logo || siteIcon(l.url);
-    return `<span class="badge" style="--h:${hue(l.name || l.url)}">${letter}${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>`;
+    return `<span class="badge" style="--h:${150 + hue(l.name || l.url) % 80}">${letter}${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>`;
   }
   function render() {
     const term = q.toLowerCase();
@@ -753,6 +848,7 @@
 
   /* ---- Админ самбар ---- */
   function openAdm() {
+    $('#loginBox p').textContent = 'Удирдлагад олгосон нууц үгээ оруулна уу.';
     $('#loginBox').hidden = isAdmin;
     $('#adminBox').hidden = !isAdmin;
     $('#loginPw').value = ''; $('#ghTokenInp').value = '';
@@ -764,7 +860,7 @@
     $('#admOv').hidden = false;
     setTimeout(() => (isAdmin ? null : $('#loginPw').focus()), 30);
   }
-  async function afterLogin() { $('#admOv').hidden = true; pull(true); }
+  async function afterLogin() { $('#admOv').hidden = true; await pull(true); if (pendingAdd) { pendingAdd = false; openEd(); } }
   $('#loginF').addEventListener('submit', async e => {
     e.preventDefault();
     const pw = $('#loginPw').value; if (!pw) return;
@@ -793,11 +889,24 @@
     } catch (e) { $('#admErr').textContent = 'JSON алдаа: ' + e.message; }
   });
   $('#resetDefBtn').addEventListener('click', () => { if (!isFull) return; applyData(defaults(), true); $('#admOv').hidden = true; save('Анхдагч жагсаалт сэргээгдлээ'); });
+  $('#mergeDefBtn').addEventListener('click', () => {
+    if (!isFull) return;
+    const have = new Set(links.map(l => l.url.replace(/\/+$/, '')));
+    const add = cleanLinks(defaults().links, cats.map(c => c[0])).filter(l => !have.has(l.url.replace(/\/+$/, '')));
+    if (!add.length) { $('#admErr').textContent = 'Дутуу линк алга'; return; }
+    add.forEach(l => { l.id = uid(); l.order = links.filter(x => x.cat === l.cat).length; links.push(l); });
+    $('#admOv').hidden = true; save(add.length + ' линк нэмэгдлээ');
+  });
   $('#admClose').addEventListener('click', () => $('#admOv').hidden = true);
-  $('#admClose2').addEventListener('click', () => $('#admOv').hidden = true);
+  $('#admClose2').addEventListener('click', () => { pendingAdd = false; $('#admOv').hidden = true; });
 
   /* ---- Ерөнхий ---- */
-  $('#addBtn').addEventListener('click', () => openEd());
+  let pendingAdd = false;
+  $('#addBtn').addEventListener('click', () => {
+    if (isAdmin) return openEd();
+    pendingAdd = true; openAdm();
+    $('#loginBox p').textContent = 'Линк нэмэхийн тулд нууц үгээ оруулна уу.';
+  });
   $('#adminBtn').addEventListener('click', openAdm);
   $('#logoutBtn').addEventListener('click', logout);
   $('#syncBtn').addEventListener('click', () => pull());
@@ -808,6 +917,37 @@
     if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); }
     if (e.key === 'Escape') ['#edOv', '#admOv'].forEach(s => $(s).hidden = true);
   });
+
+  /* ---- Мэндчилгээ, солигддог ишлэл ---- */
+  (function hero() {
+    const h = new Date().getHours();
+    $('#greet').textContent = h < 11 ? 'Өглөөний мэнд!' : h < 18 ? 'Өдрийн мэнд!' : 'Оройн мэнд!';
+    let i = Math.floor(Math.random() * APHORISMS.length);
+    const show = () => {
+      const el = $('#quote'), box = el.parentElement;
+      el.classList.remove('in', 'run'); void el.offsetWidth;
+      el.textContent = APHORISMS[i]; i = (i + 1) % APHORISMS.length;
+      const over = el.scrollWidth - box.clientWidth;
+      if (over > 0 && getComputedStyle(el).whiteSpace === 'nowrap' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // урт ишлэл: баруунаас зүүн тийш урсана
+        el.style.setProperty('--from', box.clientWidth / 2 + 'px'); el.style.setProperty('--to', -(over + box.clientWidth / 2) + 'px');
+        const sec = Math.max(8, (el.scrollWidth + box.clientWidth) / 90); el.style.setProperty('--dur', sec + 's');
+        el.classList.add('run'); setTimeout(show, sec * 1000 + 600);
+      } else { el.classList.add('in'); setTimeout(show, 8000); }
+    };
+    show();
+    const DAYS = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'];
+    const tick = () => {
+      const d = new Date(), p = n => String(n).padStart(2, '0');
+      $('#today').textContent = `${d.getFullYear()} оны ${d.getMonth() + 1}-р сарын ${d.getDate()}, ${DAYS[d.getDay()]} гараг`;
+      $('#clock').textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    };
+    tick(); setInterval(tick, 1000);
+  })();
+
+  const hdr0 = document.querySelector('header');
+  const setHH = () => document.documentElement.style.setProperty('--hh', hdr0.offsetHeight + 'px');
+  new ResizeObserver(setHH).observe(hdr0); setHH();
 
   setMode(); render();
   (token ? tryAdmin(token, !!localStorage.getItem(TOK_KEY), true) : Promise.resolve()).then(() => pull(true));
