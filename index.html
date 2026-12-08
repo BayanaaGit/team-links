@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Хэрэгцээт линкүүд</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; connect-src https://api.github.com https://gist.githubusercontent.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --acc-l: #c8371e;
+      --acc-d: #ff765b;
+      --accent: light-dark(var(--acc-l), var(--acc-d));
+      --accent-soft: light-dark(color-mix(in srgb, var(--acc-l) 11%, transparent), color-mix(in srgb, var(--acc-d) 15%, transparent));
+      --bg: light-dark(#f2f0ec, #121110);
+      --panel: light-dark(#ffffff, #1c1a18);
+      --panel-2: light-dark(#faf9f7, #24211e);
+      --ink: light-dark(#151311, #f3efe9);
+      --mute: light-dark(#5e5850, #a7a095);
+      --line: light-dark(#e3dfd7, #2f2b26);
+      --line-strong: light-dark(#cdc7bc, #423c35);
+      --chip: light-dark(#f1efeb, #262320);
+      --ok: light-dark(#157a46, #4fd18b);
+      --ok-soft: light-dark(rgba(21, 122, 70, .1), rgba(79, 209, 139, .14));
+      --warn: #d99300;
+      --r-sm: 8px;
+      --r-md: 12px;
+      --r-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(16, 14, 12, .04), 0 4px 12px -6px rgba(16, 14, 12, .12);
+      --shadow-md: 0 8px 24px -8px rgba(16, 14, 12, .18), 0 2px 6px rgba(16, 14, 12, .06);
+      --shadow-drag: 0 22px 44px -10px rgba(0, 0, 0, .38), 0 4px 12px rgba(0, 0, 0, .14);
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    html, body { margin: 0; }
+    [hidden] { display: none !important; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.55 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.dragging { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+    .pad { padding-left: max(4vw, 16px); padding-right: max(4vw, 16px); }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+
+    header {
+      position: sticky; top: 0; z-index: 25;
+      background: light-dark(rgba(255, 255, 255, .88), rgba(28, 26, 24, .88));
+      backdrop-filter: blur(14px) saturate(140%);
+      border-bottom: 1px solid var(--line);
+    }
+    .top { display: flex; align-items: center; gap: 14px 20px; flex-wrap: wrap; padding-block: 14px 10px; }
+    .brand { display: flex; align-items: center; gap: 13px; margin-right: auto; }
+    .logo-mark {
+      width: 44px; height: 44px; border-radius: 13px;
+      background: linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 68%, #000));
+      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 18px;
+      box-shadow: 0 8px 18px -6px color-mix(in srgb, var(--accent) 65%, transparent); flex: none;
+    }
+    h1 { margin: 0; font-size: clamp(20px, 2.5vw, 27px); line-height: 1.1; letter-spacing: -.025em; font-weight: 800; }
+    .sub { font-size: 13px; color: var(--mute); margin-top: 2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .role-pill {
+      font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px;
+      background: var(--chip); color: var(--ink); border: 1px solid var(--line);
+    }
+    .role-pill.admin { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+    .mode-pill {
+      font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px;
+      background: var(--ok-soft); color: var(--ok);
+    }
+    .mode-pill.local { background: var(--chip); color: var(--mute); }
+
+    .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button, .btn {
+      font: inherit; font-size: 13.5px; font-weight: 500;
+      border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+      border-radius: var(--r-sm); padding: 7px 12px; min-height: 36px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background-color .14s ease, border-color .14s ease, transform .12s ease;
+    }
+    button:hover, .btn:hover { border-color: var(--line-strong); background: var(--panel-2); }
+    .primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+    .primary:hover { background: color-mix(in srgb, var(--accent) 90%, #000); border-color: color-mix(in srgb, var(--accent) 90%, #000); }
+    .danger { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+    .danger:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+    .bar { display: flex; gap: 10px; align-items: center; padding-bottom: 12px; flex-wrap: wrap; }
+    .search { flex: 1 1 240px; position: relative; }
+    .search input {
+      width: 100%; padding-left: 36px; height: 36px; min-height: 36px; font-size: 14px;
+      border-radius: 999px; background: var(--chip); border-color: transparent;
+    }
+    .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--mute); }
+    input, select, textarea {
+      font: inherit; font-size: 14.5px; border: 1px solid var(--line); border-radius: var(--r-sm);
+      padding: 8px 12px; background: var(--panel); color: var(--ink); width: 100%; min-height: 38px;
+    }
+    .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1 1 auto; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex: none; border-radius: 999px; padding: 5px 12px; min-height: 32px; white-space: nowrap; background: var(--chip); border: 1px solid transparent; font-size: 13px; color: var(--mute); }
+    .chip[aria-pressed="true"] { background: var(--ink); color: var(--panel); font-weight: 600; }
+    .chip b { font-weight: 600; opacity: .65; margin-left: 3px; font-size: 11.5px; }
+
+    main { padding-block: 20px 44px; }
+    .info-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 9px 14px; margin-bottom: 18px; border-radius: var(--r-md);
+      background: var(--panel); border: 1px dashed var(--line-strong); color: var(--mute); font-size: 13px;
+    }
+    .group { margin-bottom: 26px; }
+    .gh { display: flex; align-items: center; gap: 10px; padding: 0 4px 10px; }
+    .gh .dot { width: 10px; height: 10px; border-radius: 3px; background: var(--mute); flex: none; }
+    .group.tax .gh .dot { background: var(--accent); }
+    .group.int .gh .dot { background: #0a66c2; }
+    .group.law .gh .dot { background: #157a46; }
+    .group.ai  .gh .dot { background: #7c3aed; }
+    .gh h2 { font-size: 16.5px; font-weight: 700; margin: 0; letter-spacing: -.015em; }
+    .group.tax .gh h2 { color: var(--accent); }
+    .gh .cnt { font-size: 12px; font-weight: 600; color: var(--mute); background: var(--chip); padding: 1px 8px; border-radius: 999px; }
+    .group.drop-target > ul { outline: 2px dashed var(--accent); outline-offset: 6px; border-radius: var(--r-lg); background: var(--accent-soft); }
+
+    ul.link-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-height: 12px; }
+    .row {
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 10px;
+      padding: 10px 12px 10px 6px; background: var(--panel); border: 1px solid var(--line);
+      border-radius: var(--r-md); box-shadow: var(--shadow-sm);
+      transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+    }
+    .row:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); border-color: var(--line-strong); }
+    .group.tax .row { border-left: 3.5px solid var(--accent); }
+    .row.dragging { transform: scale(1.02) !important; box-shadow: var(--shadow-drag) !important; border-color: var(--accent); z-index: 40; position: relative; transition: none !important; }
+    .grip { cursor: grab; touch-action: none; min-width: 28px !important; padding: 8px 4px !important; color: color-mix(in srgb, var(--mute) 65%, transparent); border: 0; background: transparent; }
+    .grip:hover { color: var(--ink); background: var(--chip); }
+
+    .main { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; padding: 2px 0; }
+    .badge {
+      position: relative; overflow: hidden; width: 42px; height: 42px; border-radius: 11px;
+      display: grid; place-items: center; font-weight: 800; font-size: 16px; flex: none; color: #fff;
+      background: linear-gradient(145deg, hsl(var(--h) 64% 50%), hsl(calc(var(--h) + 24) 62% 37%));
+    }
+    .badge img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 4px; }
+    .txt { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+    .nm { font-size: 13.5px; color: var(--mute); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .nm strong { font-size: 15px; color: var(--ink); font-weight: 700; }
+    .main:hover strong { color: var(--accent); }
+    .url { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--mute); }
+    .url b { color: color-mix(in srgb, var(--ink) 82%, var(--mute)); font-weight: 600; }
+    .tag { font-size: 11px; border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; color: var(--mute); background: var(--panel-2); }
+
+    .acts { display: flex; gap: 2px; align-items: center; }
+    .ib { border: 0; background: transparent; min-height: 34px; min-width: 34px; padding: 6px; justify-content: center; color: var(--mute); border-radius: var(--r-sm); }
+    .ib:hover { background: var(--chip); color: var(--ink); }
+    .star { color: color-mix(in srgb, var(--mute) 38%, transparent); }
+    .star[aria-pressed="true"] { color: var(--warn); }
+
+    .ov { position: fixed; inset: 0; background: rgba(12, 10, 8, .6); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; z-index: 60; }
+    .dlg { background: var(--panel); border-radius: var(--r-lg); width: min(580px, 100%); max-height: calc(100svh - 32px); overflow: auto; padding: 24px; border: 1px solid var(--line); box-shadow: var(--shadow-drag); }
+    .dlg h3 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
+    .dlg p { margin: 0 0 14px; color: var(--mute); font-size: 14px; }
+    .f { display: grid; gap: 5px; margin-bottom: 12px; }
+    .f label { font-size: 13px; font-weight: 600; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sep { border: 0; border-top: 1px solid var(--line); margin: 16px 0 14px; }
+    .dbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+    .dbar .grow { margin-right: auto; }
+    .err { color: var(--accent); font-size: 13px; min-height: 1.2em; margin-top: 4px; }
+    .hint { font-size: 12px; color: var(--mute); }
+    textarea { min-height: 120px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel-2); }
+
+    .logo-box { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px; border-radius: var(--r-md); background: var(--panel-2); border: 1px solid var(--line); }
+    .logo-box .badge { width: 52px; height: 52px; }
+    .logo-controls { display: grid; gap: 7px; }
+    .logo-url-row input { min-height: 34px; height: 34px; font-size: 13px; padding: 5px 10px; }
+    .logo-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .logo-btns button, .logo-btns .btn { min-height: 30px; padding: 4px 10px; font-size: 12.5px; }
+
+    .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--panel); padding: 10px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 500; z-index: 90; box-shadow: var(--shadow-md); }
+    .empty { background: var(--panel); border: 1px dashed var(--line-strong); border-radius: var(--r-lg); padding: 34px 20px; text-align: center; color: var(--mute); }
+    @media (max-width: 640px) { .two { grid-template-columns: 1fr; } .tools .lbl { display: none; } }
+  </style>
+</head>
+<body>
+
+<header class="pad">
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo-mark">ТЛ</div>
+        <div>
+          <h1>Хэрэгцээт линкүүд</h1>
+          <div class="sub">
+            <span id="modeBadge" class="mode-pill local">Ачаалж байна…</span>
+            <span id="roleBadge" class="role-pill">Үзэгч</span>
+          </div>
+        </div>
+      </div>
+      <div class="tools" id="appTools">
+        <button id="syncBtn" title="Gist-ээс татах / шинэчлэх">↻ <span class="lbl">Шинэчлэх</span></button>
+        <button id="adminBtn" title="Админ тохиргоо">⚙️ <span class="lbl">Админ</span></button>
+        <button id="addBtn" class="primary" hidden>+ <span>Линк нэмэх</span></button>
+        <button id="logoutBtn" title="Админ горимоос гарах (token-оо энэ хөтчөөс устгана)" hidden>Гарах</button>
+      </div>
+    </div>
+    <div class="bar" id="filterBar">
+      <label class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="q" type="search" placeholder="Нэр, тэмдэглэл эсвэл URL-аар хайх ( / )" autocomplete="off">
+      </label>
+      <div class="chips" id="chips"></div>
+    </div>
+  </div>
+</header>
+
+<main class="pad">
+  <div class="wrap" id="mainWrap">
+    <div class="info-bar">
+      <span id="modeHint">Орон нутгийн горим: өөрчлөлт энэ хөтөч дээр хадгалагдана.</span>
+      <span id="totalCount"></span>
+    </div>
+    <div id="list"></div>
+  </div>
+</main>
+
+<!-- Add / Edit Link Modal -->
+<div class="ov" id="edOv" hidden>
+  <form class="dlg" id="edF" autocomplete="off">
+    <h3 id="edT">Линк нэмэх</h3>
+    <p>Линкийн мэдээллийг оруулна уу.</p>
+    <div class="f"><label for="fUrl">Вебсайтын URL *</label><input id="fUrl" required placeholder="https://..." inputmode="url"></div>
+    <div class="two">
+      <div class="f"><label for="fName">Нэр</label><input id="fName" placeholder="ж: TAIS"></div>
+      <div class="f"><label for="fCat">Ангилал</label><select id="fCat"></select></div>
+    </div>
+    <div class="f">
+      <label for="fLogoUrl">Лого (Зургийн URL эсвэл Файл)</label>
+      <div class="logo-box">
+        <span class="badge" id="fLogoPrev" style="--h:20">?</span>
+        <div class="logo-controls">
+          <div class="logo-url-row"><input id="fLogoUrl" type="url" placeholder="Зургийн линк буулгах: https://.../logo.png"></div>
+          <div class="logo-btns">
+            <label class="btn">📁 Файл<input type="file" id="fLogo" accept="image/*" hidden></label>
+            <button type="button" id="fLogoSite">🌐 Сайтаас татах</button>
+            <button type="button" id="fLogoClr">🔄 Автомат</button>
+          </div>
+        </div>
+      </div>
+      <div class="hint" id="fLogoStatus">Зургийн URL оруулах эсвэл хоосон орхивол сайтын логог татна.</div>
+    </div>
+    <div class="f"><label for="fNote">Тэмдэглэл</label><input id="fNote" placeholder="ж: Дотоод сүлжээ / VPN"></div>
+    <div class="err" id="edErr"></div>
+    <div class="dbar">
+      <button type="button" class="danger grow" id="edDel" hidden>Устгах</button>
+      <button type="button" id="edCancel">Болих</button>
+      <button type="submit" class="primary">Хадгалах</button>
+    </div>
+  </form>
+</div>
+
+<!-- Admin Settings & Backup Modal -->
+<div class="ov" id="admOv" hidden>
+  <div class="dlg">
+    <h3>Ерөнхий Админ самбар</h3>
+    <p>Линкийг засах эрх зөвхөн GitHub token-той админд байна. Token энэ хөтөч дээр л хадгалагдана, HTML кодод хэзээ ч бичигдэхгүй.</p>
+
+    <div class="f">
+      <label for="gistIdInp">GitHub Gist ID</label>
+      <input id="gistIdInp" readonly>
+      <div class="hint">Gist ID-г HTML доторх <code>GIST_ID</code> тогтмолд бичнэ (нууц биш).</div>
+    </div>
+    <div class="f">
+      <label for="ghTokenInp">GitHub Token (зөвхөн "Gists" эрхтэй)</label>
+      <input id="ghTokenInp" type="password" autocomplete="off" placeholder="github_pat_... эсвэл ghp_...">
+      <label class="hint" style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="rememberTok"> Энэ хөтөч дээр санах (хуваалцдаг компьютер дээр бүү чагтал)</label>
+    </div>
+
+    <div class="dbar" style="margin-top:8px">
+      <button type="button" class="primary" id="saveCfgBtn">Token шалгаж нэвтрэх</button>
+      <button type="button" id="pushGistBtn">Gist рүү одоо хуулах</button>
+      <button type="button" id="pullGistBtn">Gist-ээс татах</button>
+    </div>
+
+    <hr class="sep">
+    <div class="f">
+      <label>Нөөц JSON (Экспорт / Импорт)</label>
+      <textarea id="jsonBox" spellcheck="false" placeholder="Экспорт дарвал энд JSON гарна эсвэл JSON буулгаж Импортлоно"></textarea>
+    </div>
+    <div class="err" id="admErr"></div>
+    <div class="dbar">
+      <button type="button" class="danger grow" id="resetDefBtn">Анхдагч жагсаалт</button>
+      <button type="button" id="expJsonBtn">Экспорт</button>
+      <button type="button" id="impJsonBtn">Импортлох</button>
+      <button type="button" id="admClose">Хаах</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  /* ===== ТОХИРГОО: зөвхөн эдгээрийг өөрчилнө (нууц биш) ===== */
+  const GIST_ID = '464f56676ff99fd3366c78f2f720ef15';
+  const GIST_OWNER = 'BayanaaGit';
+  const GIST_FILENAME = 'links_shared.json';
+  /* ======================================================== */
+
+  const LS_CACHE = 'tl_links_cache_v2';
+  const TOK_KEY = 'tl_admin_token_v2';
+
+  const CATS = [['tax', 'Татвар'], ['int', 'Дотоод систем'], ['law', 'Хууль, мэдээлэл'], ['ai', 'AI & Орчуулга'], ['oth', 'Бусад']];
+  const CAT_IDS = CATS.map(c => c[0]);
+  const DEF_LINKS = [
+    ['tax', 'TAIS', 'https://tais.mta.mn/login', 'Татварын нэгдсэн систем', 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSklYg3Gz9euwQlF4VxAKX7gfDAxh2U9Tzpaw&s'],
+    ['tax', 'TABLEAU', 'https://taxreport.mta.gov.mn/#/signin?isDefaultIdentityPoolLogin=true&redirect=%2Fexplore', 'Тайлан, шинжилгээ', 'https://w7.pngwing.com/pngs/138/659/png-transparent-tableau-software-hd-logo.png'],
+    ['tax', 'E-TAX (И-баримт)', 'https://auth.itc.gov.mn/auth/realms/ITC/protocol/openid-connect/auth?client_id=ebarimt&redirect_uri=https://ebarimt.mn/pages/dashboardMain/main&response_mode=fragment&response_type=code&scope=openid', 'Цахим төлбөрийн баримт', 'https://auth.itc.gov.mn/auth/resources/94wn4/login/itc-theme/img/Untitled-3-01-3.jpg'],
+    ['int', 'ERP', 'https://erp.ulaanbaatar.mn/#/home', 'Улаанбаатар ERP систем', 'https://cdn6.aptoide.com/imgs/d/0/1/d016173601eeaa7a9fbfef3d388d663f_icon.png'],
+    ['int', 'Web mail', 'https://email.gov.mn/', 'Албан ёсны цахим шуудан', 'https://auth.email.gov.mn/static/paperplane/images/logo.svg'],
+    ['law', 'Legal Info', 'https://legalinfo.mn/mn', 'Эрх зүйн мэдээллийн сан', 'https://legalinfo.mn/assets/custom/legal/image/icon/cover.jpg'],
+    ['law', 'OpenData', 'https://opendata.burtgel.gov.mn/les', 'Улсын бүртгэлийн нээлттэй өгөгдөл', 'https://cdn.greensoft.mn/uploads/users/1277/images/bbf17a8946764de1cf2858becc9d48a04f242812.png'],
+    ['ai', 'Grok AI', 'https://grok.com/', 'xAI туслах', 'https://cdn.analyticsvidhya.com/wp-content/uploads/2024/03/Elon-Musk-plans-to-take-xAI-chatbot-Grok-open-source-80-3.jpg'],
+    ['ai', 'ChatGPT', 'https://chat.chatbotapp.ai/', 'OpenAI чат туслах', 'https://www.gameslocalizationschool.com/wp-content/uploads/2023/02/image-of-hand-holding-an-ai-face-looking-at-the-words-chatgpt-openai.webp'],
+    ['ai', 'DeepSeek', 'https://chat.deepseek.com/', 'DeepSeek загвар', 'https://etimg.etb2bimg.com/photo/118009223.cms']
+  ];
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  const hue = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+
+  function toast(msg) {
+    let el = $('.toast');
+    if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.append(el); }
+    el.textContent = msg; el.hidden = false;
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.hidden = true, 2600);
+  }
+
+  /* ---- Аюулгүй URL шалгалт (javascript: гэх мэтийг хаана) ---- */
+  function safeHttpUrl(u) {
+    try { const x = new URL(String(u).trim()); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; }
+  }
+  function safeLogo(u) {
+    u = String(u || '').trim();
+    if (/^data:image\/(png|jpeg|gif|webp);base64,[a-z0-9+/=]+$/i.test(u) && u.length < 60000) return u;
+    const h = safeHttpUrl(u); return h.startsWith('https://') ? h : '';
+  }
+  function cleanLinks(arr) {
+    if (!Array.isArray(arr)) throw new Error('JSON нь массив байх ёстой');
+    return arr.map((l, i) => ({
+      id: String(l.id || uid()).slice(0, 40),
+      cat: CAT_IDS.includes(l.cat) ? l.cat : 'oth',
+      name: String(l.name || '').slice(0, 80),
+      url: safeHttpUrl(l.url),
+      note: String(l.note || '').slice(0, 160),
+      logo: safeLogo(l.logo),
+      order: Number.isFinite(+l.order) ? +l.order : i
+    })).filter(l => l.url);
+  }
+
+  let links = (() => { try { return cleanLinks(JSON.parse(localStorage.getItem(LS_CACHE) || 'null')); } catch { return []; } })();
+  if (!links.length) links = cleanLinks(DEF_LINKS.map(([cat, name, url, note, logo], i) => ({ cat, name, url, note, logo, order: i })));
+  let token = sessionStorage.getItem(TOK_KEY) || localStorage.getItem(TOK_KEY) || '';
+  let isAdmin = false, activeCat = 'all', q = '', dirty = false;
+
+  const cache = () => localStorage.setItem(LS_CACHE, JSON.stringify(links));
+
+  /* ---- Gist унших: үзэгчид token хэрэггүй ---- */
+  async function pull(silent) {
+    if (!GIST_ID) { setMode(); return; }
+    try {
+      let arr;
+      if (isAdmin) {
+        const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(GIST_ID)}`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+        if (!r.ok) throw new Error(r.status);
+        const g = await r.json(); arr = JSON.parse(g.files?.[GIST_FILENAME]?.content || '[]');
+      } else {
+        const r = await fetch(`https://gist.githubusercontent.com/${encodeURIComponent(GIST_OWNER)}/${encodeURIComponent(GIST_ID)}/raw/${GIST_FILENAME}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!r.ok) throw new Error(r.status);
+        arr = await r.json();
+      }
+      links = cleanLinks(arr.links || arr); cache(); render();
+      if (!silent) toast('Шинэчлэгдлээ');
+    } catch (e) { toast('Gist-ээс уншиж чадсангүй (' + e.message + '). Сүүлд хадгалсан жагсаалтыг харуулж байна.'); }
+    setMode();
+  }
+
+  /* ---- Gist бичих: зөвхөн админ token-оор ---- */
+  async function push() {
+    if (!isAdmin) return;
+    const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(GIST_ID)}`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ files: { [GIST_FILENAME]: { content: JSON.stringify({ updated: new Date().toISOString(), links }, null, 2) } } })
+    });
+    if (!r.ok) throw new Error('Gist рүү хадгалахад алдаа (' + r.status + ')');
+  }
+  async function save(msg) {
+    cache(); render();
+    try { await push(); toast(msg + ' — Gist-д хадгалагдлаа'); }
+    catch (e) { toast(msg + ' — ' + e.message); }
+  }
+
+  /* ---- Админ нэвтрэх: token нь Gist-ийн эзэмшигчийнх эсэхийг шалгана ---- */
+  async function verifyToken(t) {
+    if (!GIST_ID) throw new Error('HTML доторх GIST_ID хоосон байна');
+    const h = { Authorization: `Bearer ${t}`, Accept: 'application/vnd.github+json' };
+    const [u, g] = await Promise.all([fetch('https://api.github.com/user', { headers: h }), fetch(`https://api.github.com/gists/${encodeURIComponent(GIST_ID)}`, { headers: h })]);
+    if (!u.ok) throw new Error('Token буруу эсвэл хугацаа дууссан (' + u.status + ')');
+    if (!g.ok) throw new Error('Gist олдсонгүй (' + g.status + ')');
+    const [user, gist] = [await u.json(), await g.json()];
+    if (gist.owner?.login !== user.login) throw new Error('Энэ token Gist-ийн эзэмшигчийнх биш');
+    return true;
+  }
+  async function tryAdmin(t, remember, quiet) {
+    try {
+      await verifyToken(t);
+      token = t; isAdmin = true;
+      sessionStorage.setItem(TOK_KEY, t);
+      if (remember) localStorage.setItem(TOK_KEY, t); else localStorage.removeItem(TOK_KEY);
+      if (!quiet) toast('Админ горим идэвхжлээ');
+    } catch (e) {
+      isAdmin = false;
+      if (quiet) { sessionStorage.removeItem(TOK_KEY); localStorage.removeItem(TOK_KEY); token = ''; }
+      else throw e;
+    } finally { setMode(); render(); }
+  }
+  function logout() {
+    sessionStorage.removeItem(TOK_KEY); localStorage.removeItem(TOK_KEY);
+    token = ''; isAdmin = false; setMode(); render(); toast('Админ горимоос гарлаа');
+  }
+
+  function setMode() {
+    $('#addBtn').hidden = !isAdmin;
+    $('#logoutBtn').hidden = !isAdmin;
+    const rb = $('#roleBadge');
+    rb.textContent = isAdmin ? 'Админ' : 'Үзэгч'; rb.className = 'role-pill' + (isAdmin ? ' admin' : '');
+    const mb = $('#modeBadge');
+    if (GIST_ID) { mb.textContent = 'GitHub Gist'; mb.className = 'mode-pill'; }
+    else { mb.textContent = 'Gist тохируулаагүй'; mb.className = 'mode-pill local'; }
+    $('#modeHint').textContent = isAdmin
+      ? 'Админ: нэмэх, засах, чирж байршуулах өөрчлөлт шууд Gist-д хадгалагдана.'
+      : 'Жагсаалтыг зөвхөн админ засна. «Шинэчлэх» дарж хамгийн сүүлийн хувилбарыг татна.';
+  }
+
+  /* ---- Харуулах ---- */
+  function badge(l) {
+    const letter = esc((l.name || new URL(l.url).hostname).trim().charAt(0).toUpperCase());
+    let src = l.logo;
+    if (!src) { try { src = 'https://www.google.com/s2/favicons?sz=128&domain=' + encodeURIComponent(new URL(l.url).hostname); } catch {} }
+    return `<span class="badge" style="--h:${hue(l.name || l.url)}">${letter}${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>`;
+  }
+  function render() {
+    const term = q.toLowerCase();
+    const shown = links.filter(l => !term || [l.name, l.note, l.url].join(' ').toLowerCase().includes(term));
+    $('#chips').innerHTML = [['all', 'Бүгд']].concat(CATS).map(([id, nm]) => {
+      const n = id === 'all' ? shown.length : shown.filter(l => l.cat === id).length;
+      return `<button class="chip" data-cat="${id}" aria-pressed="${activeCat === id}">${esc(nm)}<b>${n}</b></button>`;
+    }).join('');
+    $('#totalCount').textContent = `Нийт ${links.length} линк`;
+    const html = CATS.filter(([id]) => activeCat === 'all' || activeCat === id).map(([id, nm]) => {
+      const items = shown.filter(l => l.cat === id).sort((a, b) => a.order - b.order);
+      if (!items.length && !isAdmin) return '';
+      return `<section class="group ${id}" data-cat="${id}"><div class="gh"><span class="dot"></span><h2>${esc(nm)}</h2><span class="cnt">${items.length}</span></div>
+        <ul class="link-list">${items.map(l => {
+          let host = ''; try { host = new URL(l.url).hostname; } catch {}
+          return `<li class="row" data-id="${esc(l.id)}" ${isAdmin ? 'draggable="true"' : ''}>
+            ${isAdmin ? '<button class="grip" title="Чирж байршуулах" aria-label="Чирэх">⋮⋮</button>' : '<span></span>'}
+            <a class="main" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${badge(l)}
+              <span class="txt"><span class="nm"><strong>${esc(l.name || host)}</strong>${l.note ? `<span class="tag">${esc(l.note)}</span>` : ''}</span>
+              <span class="url"><b>${esc(host)}</b>${esc(l.url.slice(l.url.indexOf(host) + host.length))}</span></span></a>
+            <span class="acts">${isAdmin ? `<button class="ib" data-edit="${esc(l.id)}" title="Засах" aria-label="Засах">✎</button>` : ''}</span>
+          </li>`;
+        }).join('')}</ul></section>`;
+    }).join('');
+    $('#list').innerHTML = html || '<div class="empty">Линк олдсонгүй.</div>';
+    $('#list').querySelectorAll('.badge img').forEach(img => img.addEventListener('error', () => img.remove(), { once: true }));
+  }
+
+  /* ---- Чирж байршуулах (зөвхөн админ) ---- */
+  let dragId = null;
+  $('#list').addEventListener('dragstart', e => { const li = e.target.closest('.row'); if (!li || !isAdmin) return; dragId = li.dataset.id; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
+  $('#list').addEventListener('dragend', () => { dragId = null; document.querySelectorAll('.dragging,.drop-target').forEach(x => x.classList.remove('dragging', 'drop-target')); });
+  $('#list').addEventListener('dragover', e => {
+    if (!dragId) return; const g = e.target.closest('.group'); if (!g) return;
+    e.preventDefault(); document.querySelectorAll('.drop-target').forEach(x => x !== g && x.classList.remove('drop-target')); g.classList.add('drop-target');
+  });
+  $('#list').addEventListener('drop', e => {
+    if (!dragId) return; const g = e.target.closest('.group'); if (!g) return; e.preventDefault();
+    const moving = links.find(l => l.id === dragId); if (!moving) return;
+    const cat = g.dataset.cat;
+    const before = e.target.closest('.row')?.dataset.id;
+    const list = links.filter(l => l.cat === cat && l.id !== dragId).sort((a, b) => a.order - b.order);
+    const idx = before && before !== dragId ? list.findIndex(l => l.id === before) : list.length;
+    list.splice(idx < 0 ? list.length : idx, 0, moving);
+    moving.cat = cat; list.forEach((l, i) => l.order = i);
+    save('Байршил өөрчлөгдлөө');
+  });
+
+  /* ---- Линк нэмэх / засах ---- */
+  let editing = null, logoData = '';
+  function fillCats() { $('#fCat').innerHTML = CATS.map(([id, nm]) => `<option value="${id}">${esc(nm)}</option>`).join(''); }
+  function previewLogo() {
+    const typed = $('#fLogoUrl').value.trim();
+    const u = logoData || safeLogo(typed) || siteIcon($('#fUrl').value);
+    const p = $('#fLogoPrev'), st = $('#fLogoStatus');
+    p.innerHTML = u ? `<img src="${esc(u)}" alt="">` : '?';
+    st.textContent = logoData ? 'Файлаас оруулсан зураг.' : typed ? (safeLogo(typed) ? 'Линкээс татаж байна…' : 'Зургийн линк https:// байх ёстой.') : 'Хоосон бол сайтын логог автоматаар харуулна.';
+    const img = p.querySelector('img');
+    if (img) { img.onload = () => { if (typed && !logoData) st.textContent = 'Зураг амжилттай татагдлаа ✓'; }; img.onerror = () => { img.remove(); if (typed) st.textContent = 'Энэ линкээс зураг татагдсангүй. Өөр линк оруулна уу.'; }; }
+  }
+  function openEd(l) {
+    if (!isAdmin) return;
+    editing = l || null; logoData = '';
+    $('#edT').textContent = l ? 'Линк засах' : 'Линк нэмэх';
+    $('#fUrl').value = l?.url || ''; $('#fName').value = l?.name || ''; $('#fCat').value = l?.cat || (activeCat !== 'all' ? activeCat : 'tax');
+    $('#fNote').value = l?.note || '';
+    if (l?.logo?.startsWith('data:')) { logoData = l.logo; $('#fLogoUrl').value = ''; } else $('#fLogoUrl').value = l?.logo || '';
+    $('#edDel').hidden = !l; $('#edErr').textContent = ''; previewLogo();
+    $('#edOv').hidden = false; $('#fUrl').focus();
+  }
+  $('#fLogoUrl').addEventListener('input', () => { logoData = ''; previewLogo(); });
+  function siteIcon(raw) {
+    raw = String(raw || '').trim(); if (raw && !/^[a-z]+:/i.test(raw)) raw = 'https://' + raw;
+    const u = safeHttpUrl(raw); if (!u) return '';
+    return 'https://www.google.com/s2/favicons?sz=128&domain=' + encodeURIComponent(new URL(u).hostname);
+  }
+  $('#fUrl').addEventListener('input', previewLogo);
+  $('#fLogoSite').addEventListener('click', () => {
+    const icon = siteIcon($('#fUrl').value);
+    if (!icon) { $('#fLogoStatus').textContent = 'Эхлээд вебсайтын URL оруулна уу.'; return; }
+    logoData = ''; $('#fLogoUrl').value = icon; previewLogo();
+  });
+  $('#fLogoClr').addEventListener('click', () => { logoData = ''; $('#fLogoUrl').value = ''; previewLogo(); });
+  $('#fLogo').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const img = new Image(), rd = new FileReader();
+    rd.onload = () => { img.src = rd.result; };
+    img.onload = () => { // 96px болгож жижигрүүлнэ (Gist жижиг байлгах)
+      const c = document.createElement('canvas'), s = Math.min(1, 96 / Math.max(img.width, img.height));
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      logoData = c.toDataURL('image/png'); previewLogo();
+    };
+    rd.readAsDataURL(f); e.target.value = '';
+  });
+  $('#edF').addEventListener('submit', e => {
+    e.preventDefault();
+    let raw = $('#fUrl').value.trim(); if (raw && !/^[a-z]+:/i.test(raw)) raw = 'https://' + raw;
+    const url = safeHttpUrl(raw);
+    if (!url) { $('#edErr').textContent = 'Зөвхөн http(s):// хаяг оруулна уу'; return; }
+    const logoIn = $('#fLogoUrl').value.trim();
+    if (logoIn && !logoData && !safeLogo(logoIn)) { $('#edErr').textContent = 'Логоны хаяг https:// байх ёстой'; return; }
+    const data = { url, name: $('#fName').value.trim().slice(0, 80), cat: $('#fCat').value, note: $('#fNote').value.trim().slice(0, 160), logo: logoData || safeLogo(logoIn) };
+    if (editing) Object.assign(editing, data);
+    else links.push({ id: uid(), order: links.filter(l => l.cat === data.cat).length, ...data });
+    $('#edOv').hidden = true; save(editing ? 'Засагдлаа' : 'Нэмэгдлээ');
+  });
+  $('#edDel').addEventListener('click', () => {
+    if (!editing) return;
+    links = links.filter(l => l !== editing); $('#edOv').hidden = true; save('Устгагдлаа');
+  });
+  $('#edCancel').addEventListener('click', () => $('#edOv').hidden = true);
+
+  /* ---- Админ самбар ---- */
+  function openAdm() {
+    $('#gistIdInp').value = GIST_ID || '(тохируулаагүй)';
+    $('#ghTokenInp').value = ''; $('#ghTokenInp').placeholder = isAdmin ? 'Нэвтэрсэн байна (солих бол шинээр оруулна)' : 'github_pat_... эсвэл ghp_...';
+    $('#rememberTok').checked = !!localStorage.getItem(TOK_KEY);
+    $('#jsonBox').value = ''; $('#admErr').textContent = '';
+    ['#pushGistBtn', '#impJsonBtn', '#resetDefBtn'].forEach(s => $(s).disabled = !isAdmin);
+    $('#admOv').hidden = false;
+  }
+  $('#saveCfgBtn').addEventListener('click', async () => {
+    const t = $('#ghTokenInp').value.trim();
+    if (!t) { $('#admErr').textContent = 'Token оруулна уу'; return; }
+    $('#admErr').textContent = 'Шалгаж байна…';
+    try { await tryAdmin(t, $('#rememberTok').checked); $('#admOv').hidden = true; pull(true); }
+    catch (e) { $('#admErr').textContent = e.message; }
+  });
+  $('#pushGistBtn').addEventListener('click', () => save('Хуулагдлаа'));
+  $('#pullGistBtn').addEventListener('click', () => pull());
+  $('#expJsonBtn').addEventListener('click', () => { $('#jsonBox').value = JSON.stringify(links, null, 2); $('#jsonBox').select(); });
+  $('#impJsonBtn').addEventListener('click', () => {
+    try { const v = cleanLinks(JSON.parse($('#jsonBox').value)); if (!v.length) throw new Error('Хоосон'); links = v; $('#admOv').hidden = true; save('Импортлогдлоо'); }
+    catch (e) { $('#admErr').textContent = 'JSON алдаа: ' + e.message; }
+  });
+  $('#resetDefBtn').addEventListener('click', () => {
+    links = cleanLinks(DEF_LINKS.map(([cat, name, url, note, logo], i) => ({ cat, name, url, note, logo, order: i })));
+    $('#admOv').hidden = true; save('Анхдагч жагсаалт сэргээгдлээ');
+  });
+  $('#admClose').addEventListener('click', () => $('#admOv').hidden = true);
+
+  /* ---- Ерөнхий үйлдлүүд ---- */
+  fillCats();
+  $('#addBtn').addEventListener('click', () => openEd());
+  $('#adminBtn').addEventListener('click', openAdm);
+  $('#logoutBtn').addEventListener('click', logout);
+  $('#syncBtn').addEventListener('click', () => pull());
+  $('#q').addEventListener('input', e => { q = e.target.value; render(); });
+  $('#chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { activeCat = b.dataset.cat; render(); } });
+  $('#list').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) openEd(links.find(l => l.id === b.dataset.edit)); });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); }
+    if (e.key === 'Escape') ['#edOv', '#admOv'].forEach(s => $(s).hidden = true);
+  });
+
+  setMode(); render();
+  (token ? tryAdmin(token, !!localStorage.getItem(TOK_KEY), true) : Promise.resolve()).then(() => pull(true));
+})();
+</script>
+</body>
+</html>
