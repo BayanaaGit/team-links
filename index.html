@@ -863,7 +863,7 @@
   'use strict';
   /* ===== ТОХИРГОО (нууц биш) ===== */
   const GIST_ID = '464f56676ff99fd3366c78f2f720ef15';
-  const GIST_OWNER = 'BayanaaGit';
+  const GIST_OWNER = 'LinkToWe';
   const GIST_FILENAME = 'links_shared.json';
   const PBKDF2_ITER = 600000;
   /* ================================ */
@@ -956,7 +956,7 @@
   const $ = s => document.querySelector(s);
   /* v37: repo-ийн JSON (feed/wx)-ийг 3 замаар татна: ./ → raw.githubusercontent → api.github.com. Алдаа гарвал аль URL нь бүтэлгүйтснийг err.tried-д */
   async function repoJson(name) {
-    const t = Date.now(), urls = [name + '?t=' + t, 'https://raw.githubusercontent.com/BayanaaGit/team-links/main/' + name + '?t=' + t, 'https://api.github.com/repos/BayanaaGit/team-links/contents/' + name];
+    const t = Date.now(), urls = [name + '?t=' + t, 'https://raw.githubusercontent.com/LinkToWe/team-links/main/' + name + '?t=' + t, 'https://api.github.com/repos/LinkToWe/team-links/contents/' + name];
     const tried = [];
     for (const u of urls) {
       try { const r = await fetch(u, { cache: 'no-store', headers: u.includes('api.github.com') ? { Accept: 'application/vnd.github.raw' } : {} });
