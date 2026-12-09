@@ -577,6 +577,20 @@
     @media (max-width: 900px) { .hero-c .brand-l .hero-logo { height: 48px !important; width: 48px !important; } }
   </style>
 <script>try { const t = localStorage.getItem('tl_theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch {}</script>
+
+<style>
+  .tax-dlg { width: min(1100px, 100%); }
+  .tax-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 10px 0 14px; }
+  .tax-kpi div { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .tax-kpi b { display: block; font-size: 20px; }
+  .tax-kpi span { font-size: 12px; color: var(--mute); }
+  .tax-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .tax-tbl th, .tax-tbl td { border: 1px solid var(--line); padding: 4px 6px; }
+  .tax-tbl td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tax-tbl thead th { position: sticky; top: -24px; background: var(--panel); }
+  .tax-tbl tr.tot td { font-weight: 700; }
+  .tax-ok { color: #16a34a; } .tax-bad { color: #dc2626; }
+</style>
 </head>
 <body>
 <div class="snow" id="snow" aria-hidden="true"></div>
@@ -671,7 +685,13 @@
             <div class="hint" id="tdSync"></div>
             <div class="memo-bar"><span class="hint">Давхар дарж засна</span><button type="button" id="tdClrDone" class="ib" title="Биелсэнийг цэвэрлэх">🧹</button></div>
           </section>
-  </aside>
+  
+<section class="widget box" data-box="tax" aria-label="Татварын гүйцэтгэл">
+  <h4>📊 Татварын гүйцэтгэл</h4>
+  <button type="button" class="primary" id="taxOpen" style="width:100%">🔒 Тайлан харах</button>
+  <div class="hint" id="taxHint"></div>
+</section>
+</aside>
  </div>
 </main>
 
@@ -2267,6 +2287,67 @@
 
   setMode(); render();
   (token ? tryAdmin(token, !!localStorage.getItem(TOK_KEY), true) : Promise.resolve()).then(async () => { await pull(true); await restoreNotesKey(); setNotesState(); syncNotes(); });
+})();
+</script>
+
+<div class="ov" id="taxOv" hidden>
+  <div class="dlg tax-dlg">
+    <form id="taxForm">
+      <h3>📊 Татварын гүйцэтгэл</h3>
+      <p>Нууц үгээ оруулна уу.</p>
+      <div class="f"><input id="taxPw" type="password" autocomplete="off" placeholder="Нууц үг" required></div>
+      <div class="err" id="taxErr"></div>
+      <div class="dbar"><button type="submit" class="primary grow">Нээх</button><button type="button" class="tax-close">Хаах</button></div>
+    </form>
+    <div id="taxBody" hidden></div>
+  </div>
+</div>
+<script>
+(() => {
+  const $t = id => document.getElementById(id);
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const f1 = v => v == null ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 1 });
+  const pc = v => v == null ? '—' : `<span class="${v >= 100 ? 'tax-ok' : 'tax-bad'}">${v.toFixed(1)}%</span>`;
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let cache = null;
+  async function decrypt(pw) {
+    const e = await (await fetch('tax.enc.json?t=' + Date.now(), { cache: 'no-store' })).json();
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(e.salt), iterations: 600000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(e.iv) }, key, b64(e.ct))));
+  }
+  function render(d) {
+    const t = d.total;
+    let h = `<h3>📊 ${esc(d.title)}</h3><p>${esc(d.unit)} · шинэчилсэн ${esc(d.generated_at.slice(0, 16).replace('T', ' '))}</p>
+      <div class="tax-kpi"><div><span>НИЙТ биелэлт (өссөн)</span><b>${pc(t.ytd_pct)}</b><span>${f1(t.ytd_act)} / ${f1(t.ytd_plan)}</span></div>
+      ${d.budgets.map(b => `<div><span>${esc(b.name)}</span><b>${pc(b.ytd_pct)}</b><span>${f1(b.ytd_act)} / ${f1(b.ytd_plan)}</span></div>`).join('')}</div>
+      <div style="overflow:auto"><table class="tax-tbl"><thead><tr><th rowspan="2">Төсвийн ангилал</th><th rowspan="2">Татварын төрөл</th><th rowspan="2">Жилийн төлөвлөгөө</th><th colspan="3">12 сар</th><th colspan="3">Өссөн</th><th colspan="2">Давалт, тасралт</th></tr>
+      <tr><th>Төлөв</th><th>Гүйц</th><th>Хувь</th><th>Төлөв</th><th>Гүйц</th><th>Хувь</th><th>Сар</th><th>Өссөн</th></tr></thead><tbody>`;
+    let prev = null;
+    for (const r of d.rows) {
+      h += `<tr class="${r.total_row ? 'tot' : ''}"><td>${r.cat !== prev ? esc(r.cat) : ''}</td><td>${esc(r.type)}</td><td class="n">${f1(r.plan_year)}</td>
+        <td class="n">${f1(r.m_plan)}</td><td class="n">${f1(r.m_act)}</td><td class="n">${pc(r.m_pct)}</td>
+        <td class="n">${f1(r.ytd_plan)}</td><td class="n">${f1(r.ytd_act)}</td><td class="n">${pc(r.ytd_pct)}</td>
+        <td class="n ${r.m_diff < 0 ? 'tax-bad' : 'tax-ok'}">${f1(r.m_diff)}</td><td class="n ${r.ytd_diff < 0 ? 'tax-bad' : 'tax-ok'}">${f1(r.ytd_diff)}</td></tr>`;
+      prev = r.cat;
+    }
+    h += `<tr class="tot"><td colspan="2">НИЙТ</td><td class="n">${f1(t.plan_year)}</td><td colspan="3"></td><td class="n">${f1(t.ytd_plan)}</td><td class="n">${f1(t.ytd_act)}</td><td class="n">${pc(t.ytd_pct)}</td><td></td><td class="n">${f1(t.ytd_diff)}</td></tr></tbody></table></div>
+      <div class="dbar" style="margin-top:12px"><button type="button" class="tax-close">Хаах</button></div>`;
+    $t('taxBody').innerHTML = h; $t('taxBody').hidden = false; $t('taxForm').hidden = true;
+  }
+  const open = () => {
+    $t('taxOv').hidden = false;
+    if (cache) return render(cache);
+    $t('taxForm').hidden = false; $t('taxBody').hidden = true; $t('taxErr').textContent = ''; $t('taxPw').value = '';
+    setTimeout(() => $t('taxPw').focus(), 30);
+  };
+  $t('taxOpen').addEventListener('click', open);
+  $t('taxOv').addEventListener('click', e => { if (e.target.id === 'taxOv' || e.target.classList.contains('tax-close')) $t('taxOv').hidden = true; });
+  $t('taxForm').addEventListener('submit', async e => {
+    e.preventDefault(); $t('taxErr').textContent = 'Тайлж байна…';
+    try { cache = await decrypt($t('taxPw').value); $t('taxErr').textContent = ''; render(cache); }
+    catch { $t('taxErr').textContent = 'Нууц үг буруу эсвэл тайлан олдсонгүй'; $t('taxPw').select(); }
+  });
 })();
 </script>
 </body>
