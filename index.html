@@ -593,10 +593,15 @@
   .tax-kpi { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
   .tax-kpi > div, .tax-bud > div { border: 1px solid var(--line, #e2e8f0); border-radius: 10px; padding: 10px 12px; background: var(--bg2, #f8fafc); }
   .tax-kpi span, .tax-bud span { font-size: 12px; color: var(--mute, #64748b); display: block; }
-  .tax-kpi b { font-size: 22px; font-variant-numeric: tabular-nums; }
+  .tax-kpi > div { background: #fff; border: 2px solid #cbd5e1; border-left: 6px solid #1565c0; box-shadow: 0 3px 10px rgba(15,23,42,.12); padding: 12px 14px !important; }
+  .tax-kpi > div:nth-child(3) b { color: #0e7490; } .tax-kpi > div:nth-child(4) b { color: #15803d; }
+  .tax-kpi > div:nth-child(2) { border-left-color: #64748b; } .tax-kpi > div:nth-child(3) { border-left-color: #0891b2; } .tax-kpi > div:nth-child(4) { border-left-color: #16a34a; } .tax-kpi > div:nth-child(5) { border-left-color: #dc2626; }
+  .tax-kpi span { font-size: 15px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+  .tax-kpi b { font-size: 30px; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums; letter-spacing: -.3px; }
   .tax-kpi .main { background: linear-gradient(135deg, #163580, #1565c0); color: #fff; border: 0; }
-  .tax-kpi .main span { color: rgba(255,255,255,.85); }
-  .tax-kpi .main b { font-size: 34px; }
+  .tax-kpi .main span { color: #fff; }
+  .tax-kpi .main b { font-size: 40px; color: #fff; }
+  .tax-kpi .main { box-shadow: 0 4px 14px rgba(22,53,128,.35); }
   .tax-bud { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 14px; }
   .tax-bud b { font-size: 18px; } .tax-bud em { font-style: normal; font-size: 12px; color: var(--mute, #64748b); float: right; margin-top: 4px; }
   .tax-bar { height: 7px; background: rgba(100,116,139,.2); border-radius: 9px; overflow: hidden; margin-top: 6px; }
@@ -605,27 +610,34 @@
   .tax-tabs button { border: 1px solid #c7d2fe; background: #eef2ff; color: #1e3a8a; border-radius: 999px; padding: 6px 14px; font-weight: 600; cursor: pointer; }
   .tax-tabs button.on { background: #163580; color: #fff; border-color: #163580; }
   .tax-tabs button em { font-style: normal; opacity: .75; margin-left: 6px; font-weight: 500; }
+  .tax-note { font-size: 12px; color: var(--mute, #64748b); margin: 0 0 8px; text-align: center; }
   .tax-sheet { font-family: Calibri, Arial, sans-serif; }
   .tax-tbl { margin: 0 auto; border-collapse: collapse; table-layout: fixed; font-size: 12.5px; background: #fff; color: #111; }
+  .tax-tbl td, .tax-tbl th { display: table-cell !important; }
   .tax-tbl th, .tax-tbl td { border: 1px solid #c6ccd6; padding: 1px 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
   .tax-tbl thead th { background: #dbe5f1; font-weight: 700; text-align: center; white-space: normal; position: sticky; z-index: 1; }
   .tax-tbl thead tr:first-child th { top: 0; } .tax-tbl thead tr:nth-child(2) th { top: 21px; }
-  .tax-tbl td.n { text-align: right; font-variant-numeric: tabular-nums; }
-  .tax-tbl td.cat { font-weight: 700; background: #f1f5fb; white-space: normal; text-align: center; }
-  .tax-tbl td.key { font-weight: 700; background: #fffbe6; }
-  .tax-tbl tr.sub td { font-weight: 700; }
-  .tax-tbl tr.grand td { font-weight: 800; background: #163580; color: #fff; font-size: 13.5px; }
+  .tax-tbl td.tax-n { text-align: right; font-variant-numeric: tabular-nums; }
+  .tax-tbl td.tax-cat { font-weight: 700; background: #f1f5fb; white-space: normal; text-align: center; }
+  .tax-tbl td.tax-key { font-weight: 800; font-size: 13px; background: #fffbe6; }
+  .tax-tbl tr.tax-sub td { font-weight: 700; }
+  .tax-tbl tr.tax-grand td { font-weight: 800; background: #163580; color: #fff; font-size: 13.5px; }
   .tax-tbl tbody tr:hover td { background: #eef4ff; }
+  .tax-kpi b.tax-r { color: #b91c1c; } .tax-kpi b.tax-g { color: #15803d; }
   .tax-g { color: #15803d; } .tax-r { color: #b91c1c; } .tax-y { color: #b45309; }
-  .tax-tbl tr.grand .tax-g, .tax-tbl tr.grand .tax-r, .tax-tbl tr.grand .tax-y { color: #fff; }
+  .tax-tbl tr.tax-grand .tax-g, .tax-tbl tr.tax-grand .tax-r, .tax-tbl tr.tax-grand .tax-y { color: #fff; }
   @media (max-width: 900px) { .tax-kpi { grid-template-columns: 1fr 1fr; } .tax-kpi .main { grid-column: 1 / -1; } }
   @media print {
     @page { size: A4 landscape; margin: 7mm; }
-    body * { visibility: hidden !important; }
-    #taxSheet, #taxSheet * { visibility: visible !important; }
-    #taxSheet { position: absolute; left: 0; top: 0; width: 100%; }
-    .tax-ov, .tax-scroll { position: static; overflow: visible; padding: 0; background: none; }
+    html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+    body > *:not(#taxOv) { display: none !important; }
+    .tax-top, .tax-login, .tax-tabs, .tax-note, .tax-kpi { display: none !important; }
+    .tax-ov, .tax-win, .tax-scroll { position: static !important; inset: auto; height: auto !important; overflow: visible !important; padding: 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; backdrop-filter: none !important; display: block !important; }
+    #taxSheet { zoom: var(--tax-zoom, 1); }
+    #taxOv { filter: none !important; }
     .tax-tbl { font-size: 8.4px; width: 100% !important; }
+    .tax-tbl td.tax-key { font-size: 8.6px; }
+    .tax-kpi > div { box-shadow: none !important; }
     .tax-tbl th, .tax-tbl td { padding: 0 3px; line-height: 1.25; }
     .tax-tbl tr { height: auto !important; }
     .tax-kpi { grid-template-columns: 1.4fr repeat(4, 1fr) !important; } .tax-kpi .main { grid-column: auto !important; }
@@ -2377,17 +2389,18 @@
     const L = d.layout || {}, W = L.widths || [16, 44, 14, 13, 13, 8, 14, 14, 8, 13, 13];
     const rh = Math.round((L.row_h || 15) * 4 / 3);
     $t('taxTitle').innerHTML = `📊 ${esc(d.title.replace(/\s*\(.*\)\s*$/, ''))}<small>${esc(d.period)} · ${esc(d.unit)} · шинэчилсэн ${esc(d.generated_at.slice(0, 16).replace('T', ' '))}</small>`;
-    const tab = (n, lbl, p) => `<button type="button" data-sel="${esc(n)}" class="${(sel || '') === n ? 'on' : ''}">${esc(lbl)}<em>${p == null ? '' : p.toFixed(1) + '%'}</em></button>`;
+    const tab = (n, lbl, p) => `<button type="button" data-sel="${esc(n)}" class="${(sel || '') === n ? 'on' : ''}">${esc(lbl)}<em class="${(sel || '') === n ? '' : cl(p)}">${p == null ? '' : p.toFixed(1) + '%'}</em></button>`;
     let h = `<div class="tax-tabs">${tab('', 'Бүгд (НИЙТ)', d.total.ytd_pct)}${d.budgets.map(b => tab(b.name, b.name, b.ytd_pct)).join('')}</div>
-      <div class="tax-ptitle" style="display:none">${esc(d.title)}${B ? ' — ' + esc(B.name) : ''} · ${esc(d.unit)}</div>
+      <div class="tax-ptitle" style="display:none">📊 ${esc(d.title.replace(/\s*\(.*\)\s*$/, ''))}${B ? ' — ' + esc(B.name) : ''}<br><small style="font-weight:400">${esc(d.period)} · ${esc(d.unit)} · шинэчилсэн ${esc(d.generated_at.slice(0, 16).replace('T', ' '))}</small></div>
       <div class="tax-kpi">
         <div class="main"><span>${B ? esc(B.name) : 'НИЙТ'} биелэлт (өссөн дүнгээр)</span><b>${t.ytd_pct == null ? '—' : t.ytd_pct.toFixed(1) + '%'}</b>${bar(t.ytd_pct)}</div>
         <div><span>Жилийн төлөвлөгөө</span><b>${big(t.plan_year)}</b></div>
         <div><span>Өссөн төлөвлөгөө</span><b>${big(t.ytd_plan)}</b></div>
         <div><span>Өссөн гүйцэтгэл</span><b>${big(t.ytd_act)}</b></div>
-        <div><span>Давалт / тасралт</span><b class="${t.ytd_diff < 0 ? 'tax-r' : 'tax-g'}">${t.ytd_diff > 0 ? '+' : ''}${big(t.ytd_diff)}</b></div>
+        <div><span title="Гүйцэтгэл − Төлөвлөгөө">Давалт (+) / тасралт (−)</span><b class="${t.ytd_diff < 0 ? 'tax-r' : 'tax-g'}">${t.ytd_diff > 0 ? '+' : ''}${big(t.ytd_diff)}</b></div>
       </div>
-      ${B ? '' : `<div class="tax-bud">${d.budgets.map(b => `<div><span>${esc(b.name)}</span><b class="${cl(b.ytd_pct)}">${b.ytd_pct == null ? '—' : b.ytd_pct.toFixed(1) + '%'}</b><em>${big(b.ytd_act)} / ${big(b.ytd_plan)}</em>${bar(b.ytd_pct)}</div>`).join('')}</div>`}
+
+      <div class="tax-note">Давалт (+) = төлөвлөгөөнөөс илүү орсон, тасралт (−) = дутуу орсон. Биелэлт: <span class="tax-g">≥100%</span> · <span class="tax-y">90–100%</span> · <span class="tax-r">&lt;90%</span></div>
       <table class="tax-tbl"><colgroup>${W.map(w => `<col style="width:${Math.round((w || 9) * 7 + 5)}px">`).join('')}</colgroup>
       <thead><tr><th rowspan="2">Төсвийн ангилал</th><th rowspan="2">Татварын төрөл</th><th rowspan="2">Тайлант жилийн төлөвлөгөө</th><th colspan="3">12 сар</th><th colspan="3">Өссөн</th><th colspan="2">Давалт, тасралт</th></tr>
       <tr><th>Төлөв</th><th>Гүйц</th><th>Хувь</th><th>Төлөв</th><th>Гүйц</th><th>Хувь</th><th>Сар</th><th>Өссөн</th></tr></thead><tbody>`;
@@ -2395,15 +2408,15 @@
     let prev = null;
     for (const r of rows) {
       const hh = r.h ? Math.round(r.h * 4 / 3) : rh, bg = r.fill ? ` style="background:${r.fill}"` : '';
-      h += `<tr class="${r.total_row || r.bold ? 'sub' : ''}" style="height:${hh}px">` +
-        (r.cat !== prev ? `<td class="cat" rowspan="${span[r.cat]}">${esc(r.cat)}</td>` : '') +
-        `<td${bg} title="${esc(r.type)}">${esc(r.type)}</td><td class="n"${bg}>${f1(r.plan_year)}</td>
-        <td class="n"${bg}>${f1(r.m_plan)}</td><td class="n"${bg}>${f1(r.m_act)}</td><td class="n"${bg}>${pc(r.m_pct)}</td>
-        <td class="n"${bg}>${f1(r.ytd_plan)}</td><td class="n key">${f1(r.ytd_act)}</td><td class="n key">${pc(r.ytd_pct)}</td>
-        <td class="n"${bg}>${df(r.m_diff)}</td><td class="n"${bg}>${df(r.ytd_diff)}</td></tr>`;
+      h += `<tr class="${r.total_row || r.bold ? 'tax-sub' : ''}" style="height:${hh}px">` +
+        (r.cat !== prev ? `<td class="tax-cat" rowspan="${span[r.cat]}">${esc(r.cat)}</td>` : '') +
+        `<td${bg} title="${esc(r.type)}">${esc(r.type)}</td><td class="tax-n"${bg}>${f1(r.plan_year)}</td>
+        <td class="tax-n"${bg}>${f1(r.m_plan)}</td><td class="tax-n"${bg}>${f1(r.m_act)}</td><td class="tax-n"${bg}>${pc(r.m_pct)}</td>
+        <td class="tax-n"${bg}>${f1(r.ytd_plan)}</td><td class="tax-n tax-key">${f1(r.ytd_act)}</td><td class="tax-n tax-key">${pc(r.ytd_pct)}</td>
+        <td class="tax-n"${bg}>${df(r.m_diff)}</td><td class="tax-n"${bg}>${df(r.ytd_diff)}</td></tr>`;
       prev = r.cat;
     }
-    h += `<tr class="grand" style="height:${rh + 6}px"><td colspan="2">${B ? esc(B.name) + ' — ДҮН' : 'НИЙТ'}</td><td class="n">${f1(t.plan_year)}</td><td colspan="3"></td><td class="n">${f1(t.ytd_plan)}</td><td class="n">${f1(t.ytd_act)}</td><td class="n">${pc(t.ytd_pct)}</td><td></td><td class="n">${f1(t.ytd_diff)}</td></tr></tbody></table>`;
+    h += `<tr class="tax-grand" style="height:${rh + 6}px"><td colspan="2">${B ? esc(B.name) + ' — ДҮН' : 'НИЙТ'}</td><td class="tax-n">${f1(t.plan_year)}</td><td colspan="3"></td><td class="tax-n">${f1(t.ytd_plan)}</td><td class="tax-n">${f1(t.ytd_act)}</td><td class="tax-n">${pc(t.ytd_pct)}</td><td></td><td class="tax-n">${f1(t.ytd_diff)}</td></tr></tbody></table>`;
     $t('taxSheet').innerHTML = h; $t('taxSheet').hidden = false; $t('taxForm').hidden = true; $t('taxPrint').hidden = false;
   }
   const open = () => {
@@ -2416,6 +2429,10 @@
   $t('taxOpen').addEventListener('click', open);
   $t('taxSheet').addEventListener('click', e => { const b = e.target.closest('[data-sel]'); if (b) { sel = b.dataset.sel || null; render(cache); } });
   $t('taxPrint').addEventListener('click', () => window.print());
+  // Хэвлэхэд 1 хуудсанд багтаах (A4 хэвтээ ≈ 1060×720px)
+  window.addEventListener('beforeprint', () => { const el = $t('taxSheet'); if (!el || el.hidden) return; el.style.removeProperty('--tax-zoom');
+    const rows = el.querySelectorAll('tbody tr').length; const est = 50 + rows * 12.5; el.style.setProperty('--tax-zoom', Math.min(1, 700 / est).toFixed(3)); });
+  window.addEventListener('afterprint', () => $t('taxSheet')?.style.removeProperty('--tax-zoom'));
   $t('taxOv').addEventListener('click', e => { if (e.target.id === 'taxOv' || e.target.closest('.tax-close')) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$t('taxOv').hidden) close(); });
   $t('taxForm').addEventListener('submit', async e => {
